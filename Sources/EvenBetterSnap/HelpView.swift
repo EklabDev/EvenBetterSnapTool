@@ -5,6 +5,15 @@ struct HelpView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 12) {
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .frame(width: 56, height: 56)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("EvenBetterSnap").font(.title2.bold())
+                        Text("Snap, stack and co-resize windows").foregroundStyle(.secondary)
+                    }
+                }
                 Group {
                     Text("Snapping").font(.headline)
                     Text("Drag a window by its title bar to a screen edge or corner. On a portrait display the top and bottom edges snap to the top and bottom halves.")

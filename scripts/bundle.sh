@@ -15,6 +15,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/EvenBetterSnap"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"   # regenerate: scripts/build_icons.sh
 
 # Sign with a stable identity when one exists: macOS ties the Accessibility grant to the
 # signature, so an ad-hoc build loses the grant on every rebuild, but an Apple Development

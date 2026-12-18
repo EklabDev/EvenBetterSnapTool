@@ -145,6 +145,15 @@ touched the old edge (within a tolerance, since apps like Terminal size in chara
 that edge too. Frames we set ourselves are briefly suppressed so it never loops. A move with no size
 change means the user is dragging the window away, so it leaves the group.
 
+## App icon
+
+`scripts/make_icon.py` draws the icon (indigo squircle, a blue window and three stacked rows
+with the yellow divider handle). `scripts/build_icons.sh` regenerates everything from it:
+`Resources/AppIcon-1024.png` (the design), a full-bleed square version, `AppIcon.iconset`,
+`AppIcon.icns` (bundled by `scripts/bundle.sh`) and `AppIcon.appiconset` for an Xcode project.
+The shipped icon is full-bleed because macOS 26 masks a full-bleed square to its own icon shape,
+but shows an icon with its own rounded corners and margin on a grey tile.
+
 ## Troubleshooting
 
 Drag logging (cursor, display under it, every display's frame and hot spot) is off by default:
