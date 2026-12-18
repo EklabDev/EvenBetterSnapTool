@@ -1,4 +1,5 @@
 import AppKit
+import os
 import SnapCore
 
 /// Watches mouse drags system-wide. When the user drags a window to a screen edge
@@ -31,6 +32,7 @@ final class DragSnapController {
 
     func start() {
         guard monitors.isEmpty else { return }
+        if DragLog.enabled { DragLog.logScreens("start") }
         if let m = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown, handler: { [weak self] _ in self?.mouseDown() }) { monitors.append(m) }
         if let m = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDragged, handler: { [weak self] _ in self?.mouseDragged() }) { monitors.append(m) }
         if let m = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseUp, handler: { [weak self] _ in self?.mouseUp() }) { monitors.append(m) }
@@ -44,6 +46,7 @@ final class DragSnapController {
         // Only consider presses in the title-bar area; that's where window drags start.
         guard p.y - f.minY <= 64 else { return }
         drag = Drag(window: w, startFrame: f)
+        if DragLog.enabled { DragLog.logScreens("mouseDown at \(p) on window frame \(f)") }
     }
 
     private func mouseDragged() {
@@ -70,6 +73,10 @@ final class DragSnapController {
         let p = ScreenSpace.mouse
         guard let screen = NSScreen.at(p) else { return }
         let gap = Settings.shared.gap
+        if DragLog.enabled {
+            let trigger = DragSnapResolver.layoutPickerTrigger(screen: screen.ssFrame, visible: screen.ssVisibleFrame)
+            DragLog.write("drag cursor=\(p) screen=\(screen.localizedName) id=\(screen.displayID) inTrigger=\(trigger.contains(p)) island=\(picker.isShown) grid=\(grid.isShown) window=\(drag?.window.frame.map { "\($0)" } ?? "?")")
+        }
 
         if Settings.shared.layoutPicker, updateLayoutFlow(p, screen: screen, gap: gap) {
             updateTicker()
@@ -100,7 +107,7 @@ final class DragSnapController {
         // Moved to another display: drop the old display's island/overlay.
         if let s = flowScreen, s != screen { hideLayoutFlow() }
         let now = ProcessInfo.processInfo.systemUptime
-        let trigger = DragSnapResolver.layoutPickerTrigger(screen: screen.ssFrame)
+        let trigger = DragSnapResolver.layoutPickerTrigger(screen: screen.ssFrame, visible: screen.ssVisibleFrame)
 
         // State B: overlay is up and stays up until mouse up.
         if grid.isShown, let layout = grid.layout {
@@ -242,5 +249,24 @@ final class DragSnapController {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
             Snapper.snap(window, to: t.frame, on: t.screen, joinGroup: !isMaximize)
         }
+    }
+}
+
+/// Diagnostic logging for window drags, off by default. Turn on with
+///   defaults write app.evenbettersnap.EvenBetterSnap debugLogging -bool YES
+/// and read with
+///   log show --last 5m --predicate 'subsystem == "app.evenbettersnap"' --info
+enum DragLog {
+    private static let logger = Logger(subsystem: "app.evenbettersnap", category: "drag")
+    static var enabled: Bool { UserDefaults.standard.bool(forKey: "debugLogging") }
+    static func logScreens(_ context: String) {
+        write(context)
+        for s in NSScreen.screens {
+            write("screen \(s.localizedName) id=\(s.displayID) cocoa=\(s.frame) ssFrame=\(s.ssFrame) ssVisible=\(s.ssVisibleFrame) trigger=\(DragSnapResolver.layoutPickerTrigger(screen: s.ssFrame, visible: s.ssVisibleFrame))")
+        }
+    }
+
+    static func write(_ message: String) {
+        logger.notice("\(message, privacy: .public)")
     }
 }

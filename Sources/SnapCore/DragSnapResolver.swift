@@ -53,9 +53,21 @@ public enum DragSnapResolver {
         }
     }
 
-    /// The hot area at the top centre of a display that opens the layout picker
-    /// (like Windows 11 snap layouts) while a window is being dragged.
-    public static func layoutPickerTrigger(screen: CGRect, width: CGFloat = 360, height: CGFloat = 8) -> CGRect {
-        CGRect(x: screen.midX - width / 2, y: screen.minY, width: width, height: height)
+    /// The hot area at the top centre of a display that opens the layout island
+    /// while a window is being dragged: the display's menu-bar area plus `below` points
+    /// under the top of its usable area, centred and `width` wide (clamped to the
+    /// display). Every display gets its own, in its own coordinates, and it reaches far
+    /// enough down that the cursor can enter it even when macOS stops the dragged
+    /// window (and the cursor holding it) below the menu bar, or the notch sits at the
+    /// very top centre.
+    /// - Parameters:
+    ///   - screen: the display's full frame (screen space).
+    ///   - visible: the display's usable frame (screen space), i.e. minus menu bar and Dock.
+    public static func layoutPickerTrigger(screen: CGRect, visible: CGRect,
+                                           width: CGFloat = 360, below: CGFloat = 24) -> CGRect {
+        let w = min(width, screen.width)
+        let menuBar = max(0, visible.minY - screen.minY)
+        let h = min(screen.height, menuBar + below)
+        return CGRect(x: screen.midX - w / 2, y: screen.minY, width: w, height: h)
     }
 }

@@ -286,3 +286,54 @@ final class CustomLayoutTests: XCTestCase {
         XCTAssertNil(LayoutCatalog.layout(id: wide.layoutID, for: .landscape, custom: [tall]))
     }
 }
+
+final class MultiScreenTriggerTests: XCTestCase {
+    // Screen-space frames (top-left origin of the primary display), as macOS reports them
+    // for a MacBook (primary, notch, 33 pt menu bar), an ultrawide to its left with the
+    // Dock, a portrait monitor further left, and a display stacked above the MacBook.
+    struct Display { let frame: CGRect; let visible: CGRect }
+    let macBook = Display(frame: CGRect(x: 0, y: 0, width: 1512, height: 982),
+                          visible: CGRect(x: 0, y: 33, width: 1512, height: 949))
+    let ultrawide = Display(frame: CGRect(x: -3440, y: -85, width: 3440, height: 1440),
+                            visible: CGRect(x: -3440, y: -85, width: 3440, height: 1365))
+    let portrait = Display(frame: CGRect(x: -4520, y: -434, width: 1080, height: 1920),
+                           visible: CGRect(x: -4520, y: -434, width: 1080, height: 1920))
+    let above = Display(frame: CGRect(x: 0, y: -1440, width: 2560, height: 1440),
+                        visible: CGRect(x: 0, y: -1415, width: 2560, height: 1415))
+
+    func trigger(_ d: Display) -> CGRect {
+        DragSnapResolver.layoutPickerTrigger(screen: d.frame, visible: d.visible)
+    }
+
+    func testEveryDisplayHasItsOwnTopCentreTrigger() {
+        let all = [macBook, ultrawide, portrait, above]
+        for d in all {
+            let t = trigger(d)
+            XCTAssertTrue(d.frame.contains(t), "trigger stays on its own display")
+            XCTAssertEqual(t.midX, d.frame.midX, accuracy: 0.5, "centred")
+            XCTAssertEqual(t.minY, d.frame.minY, "starts at the top edge")
+            // Reachable just under the menu bar, where a dragged window's title bar stops.
+            XCTAssertTrue(t.contains(CGPoint(x: d.frame.midX, y: d.visible.minY + 20)))
+            for other in all where other.frame != d.frame {
+                XCTAssertFalse(t.intersects(other.frame), "doesn't spill onto a neighbour")
+            }
+        }
+    }
+
+    func testBandCoversMenuBarAndNotch() {
+        let t = trigger(macBook)
+        XCTAssertEqual(t.height, 33 + 24)
+        // A cursor stopped just below the notch / menu bar is inside.
+        XCTAssertTrue(t.contains(CGPoint(x: 756, y: 40)))
+        // Displays without a menu bar still get a 24 pt band.
+        XCTAssertEqual(trigger(ultrawide).height, 24)
+        XCTAssertEqual(trigger(portrait).minX, -4520 + (1080 - 360) / 2)
+    }
+
+    func testWidthIsClampedOnNarrowDisplays() {
+        let narrow = DragSnapResolver.layoutPickerTrigger(screen: CGRect(x: 100, y: 0, width: 300, height: 600),
+                                                          visible: CGRect(x: 100, y: 0, width: 300, height: 600))
+        XCTAssertEqual(narrow.width, 300)
+        XCTAssertEqual(narrow.minX, 100)
+    }
+}

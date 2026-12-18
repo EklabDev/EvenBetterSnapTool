@@ -23,9 +23,10 @@ On first launch macOS asks for **Accessibility** access (System Settings › Pri
 Accessibility). That is how any window manager moves other apps' windows. Quit BetterSnapTool
 first so the two don't fight over the same shortcuts.
 
-> The build is ad-hoc signed. After rebuilding, macOS may treat it as a new app: remove
-> EvenBetterSnap from the Accessibility list and add it again. Signing with a real identity
-> (`SIGN_IDENTITY="Apple Development: …" scripts/bundle.sh`) avoids that.
+> `scripts/bundle.sh` signs with your **Apple Development** certificate when you have one, so
+> the Accessibility grant survives rebuilds. Without one it falls back to ad-hoc signing, and macOS
+> then treats every rebuild as a new app: remove EvenBetterSnap from the Accessibility list and
+> add it again after each build.
 
 ## Using it
 
@@ -37,6 +38,10 @@ first so the two don't fight over the same shortcuts.
 | Resize a snapped window from its shared edge | Neighbour follows |
 
 ### Layout island and saved grid
+
+Every display has its own hot spot and its own saved layout. The hot spot is the top centre of the
+display you're dragging on: 360 pt wide, from the top edge down through the menu bar (and notch)
+to 24 pt below it, so you reach it even when macOS stops the dragged window under the menu bar.
 
 1. **First time on a display:** drag a window to the top centre. A floating island of layouts
    drops down with the default layouts (below). Hover a layout for **0.5 s**
@@ -136,6 +141,16 @@ the new frame with the stored one, and for each edge that moved it finds windows
 touched the old edge (within a tolerance, since apps like Terminal size in character steps) and moves
 that edge too. Frames we set ourselves are briefly suppressed so it never loops. A move with no size
 change means the user is dragging the window away, so it leaves the group.
+
+## Troubleshooting
+
+Drag logging (cursor, display under it, every display's frame and hot spot) is off by default:
+
+```bash
+defaults write app.evenbettersnap.EvenBetterSnap debugLogging -bool YES    # then relaunch
+/usr/bin/log show --last 5m --predicate 'subsystem == "app.evenbettersnap"' --info
+defaults delete app.evenbettersnap.EvenBetterSnap debugLogging
+```
 
 ## Testing
 
