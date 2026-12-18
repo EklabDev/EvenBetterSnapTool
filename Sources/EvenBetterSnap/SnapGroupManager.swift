@@ -18,6 +18,49 @@ final class SnapGroupManager {
     /// Called whenever a group's geometry changes (used by divider handles).
     var onChange: (() -> Void)?
 
+    /// Window-server id of each member, learned when it snapped. Used to tell which
+    /// members are on the active Space (groups are per display, and a display can show
+    /// a different desktop at any time).
+    private var windowIDs: [AXWindow: UInt32] = [:]
+    private var spaceGuard = SpaceChangeGuard(grace: 1.0)
+    private var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
+
+    init() {
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            self.spaceGuard.spaceDidChange(at: self.now)
+            if DragLog.enabled { DragLog.write("space changed; groups: \(self.groups.mapValues { $0.count })") }
+            // Handles for the desktop we arrived on, once the switch animation is over.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self.onChange?() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) { self.onChange?() }
+        }
+    }
+
+    // MARK: Active Space
+
+    private func windowID(of w: AXWindow, frame: CGRect?, in list: [OnScreenWindow]) -> UInt32? {
+        if let id = windowIDs[w] { return id }
+        guard let f = frame ?? w.frame, let match = WindowMatching.match(pid: w.pid, frame: f, in: list) else { return nil }
+        windowIDs[w] = match.windowID
+        return match.windowID
+    }
+
+    /// Members of a display's group that are on the desktop currently shown there.
+    /// Linked resize, divider handles, occupied slots and "replace what's in this zone"
+    /// only ever use these.
+    func visibleMembers(of display: CGDirectDisplayID, list: [OnScreenWindow]? = nil) -> [AXWindow: CGRect] {
+        guard let group = groups[display], !group.isEmpty else { return [:] }
+        let list = list ?? WindowList.onScreen()
+        let onScreen = Set(list.map(\.windowID))
+        return group.filter { w, frame in
+            // A member we can't identify yet counts as visible (old behaviour).
+            guard let id = windowID(of: w, frame: frame, in: list) else { return true }
+            return onScreen.contains(id)
+        }
+    }
+
     // MARK: Membership
 
     func contains(_ w: AXWindow) -> Bool { groupID(of: w) != nil }
@@ -32,13 +75,18 @@ final class SnapGroupManager {
 
     func didSnap(_ w: AXWindow, frame: CGRect, display: CGDirectDisplayID) {
         removeSilently(w)
+        let list = WindowList.onScreen()
         var group = groups[display] ?? [:]
-        // A window dropped onto a zone replaces whatever was snapped there before.
-        for (other, otherFrame) in group where overlapRatio(frame, otherFrame) > 0.3 {
+        // A window dropped onto a zone replaces whatever was snapped there before, but
+        // only on this desktop: windows snapped on another Space keep their group.
+        for (other, otherFrame) in visibleMembers(of: display, list: list) where overlapRatio(frame, otherFrame) > 0.3 {
             group.removeValue(forKey: other)
+            windowIDs.removeValue(forKey: other)
+            if DragLog.enabled { DragLog.write("group \(display): \(other) replaced by \(w)") }
         }
         group[w] = frame
         groups[display] = group
+        _ = windowID(of: w, frame: frame, in: list)
         observe(w)
         prune()
         onChange?()
@@ -51,13 +99,19 @@ final class SnapGroupManager {
 
     private func removeSilently(_ w: AXWindow) {
         for key in groups.keys { groups[key]?.removeValue(forKey: w) }
+        windowIDs.removeValue(forKey: w)
         pendingDetach.removeValue(forKey: w)?.cancel()
     }
 
-    /// Drops windows that were closed.
+    /// Drops windows that were closed. Only a definite "element is invalid" counts:
+    /// windows on another Space or minimised stay in their group.
     func prune() {
         for (display, group) in groups {
-            for (w, _) in group where w.frame == nil { groups[display]?.removeValue(forKey: w) }
+            for (w, _) in group where w.isGone {
+                groups[display]?.removeValue(forKey: w)
+                windowIDs.removeValue(forKey: w)
+                if DragLog.enabled { DragLog.write("pruned closed window \(w)") }
+            }
             if groups[display]?.isEmpty == true { groups.removeValue(forKey: display) }
         }
     }
@@ -87,7 +141,8 @@ final class SnapGroupManager {
 
     /// Keyboard grow/shrink for the focused window; neighbours follow.
     func nudge(_ w: AXWindow, step: CGFloat) {
-        guard let display = groupID(of: w), let group = groups[display] else { NSSound.beep(); return }
+        guard let display = groupID(of: w) else { NSSound.beep(); return }
+        let group = visibleMembers(of: display)
         let changes = LinkedResize.nudge(w, step: step, frames: group, config: Settings.shared.resizeConfig)
         if changes.isEmpty { NSSound.beep() }
         apply(changes, display: display)
@@ -124,11 +179,21 @@ final class SnapGroupManager {
 
         if notification == kAXUIElementDestroyedNotification as String {
             observedWindows.remove(w)
+            if DragLog.enabled { DragLog.write("window destroyed \(w)") }
             remove(w)
             return
         }
         guard let display = groupID(of: w), let old = groups[display]?[w] else { return }
-        guard let new = w.frame else { remove(w); return }
+        guard let new = w.frame else {
+            if w.isGone { remove(w) }
+            return
+        }
+
+        // Switching desktops makes some apps report moves that aren't real.
+        if spaceGuard.isSettling(at: now) {
+            if DragLog.enabled { DragLog.write("ignored \(notification) for \(w) during Space change: \(old) -> \(new)") }
+            return
+        }
 
         if let until = suppressedUntil[w], until > Date() {
             groups[display]?[w] = new
@@ -136,14 +201,22 @@ final class SnapGroupManager {
         }
 
         if LinkedResize.isPlainMove(from: old, to: new) {
-            // Probably being dragged out of the group. Re-check shortly, because a
-            // resize from the left/top edge also reports a move first.
-            scheduleDetachCheck(w, display: display, old: old)
+            let mouseDown = NSEvent.pressedMouseButtons & 1 != 0
+            if spaceGuard.shouldDetach(isPlainMove: true, mouseButtonDown: mouseDown, now: now) {
+                // Probably being dragged out of the group. Re-check shortly, because a
+                // resize from the left/top edge also reports a move first.
+                scheduleDetachCheck(w, display: display, old: old)
+            } else {
+                // Moved by the app or the system, not by the user: keep it in the group.
+                if DragLog.enabled { DragLog.write("kept \(w) after a move nobody dragged: \(old) -> \(new)") }
+                groups[display]?[w] = new
+                onChange?()
+            }
             return
         }
 
         pendingDetach.removeValue(forKey: w)?.cancel()
-        guard let group = groups[display] else { return }
+        let group = visibleMembers(of: display).merging([w: old]) { a, _ in a }
         if Settings.shared.linkedResize {
             let changes = LinkedResize.propagate(frames: group, changed: w, to: new,
                                                  config: Settings.shared.resizeConfig)
@@ -160,8 +233,12 @@ final class SnapGroupManager {
         let item = DispatchWorkItem { [weak self] in
             guard let self else { return }
             self.pendingDetach.removeValue(forKey: w)
-            guard let now = w.frame else { self.remove(w); return }
-            if LinkedResize.isPlainMove(from: old, to: now) {
+            guard let current = w.frame else {
+                if w.isGone { self.remove(w) }
+                return
+            }
+            if LinkedResize.isPlainMove(from: old, to: current), !self.spaceGuard.isSettling(at: self.now) {
+                if DragLog.enabled { DragLog.write("detached \(w): dragged out of its group") }
                 self.remove(w)
             }
         }

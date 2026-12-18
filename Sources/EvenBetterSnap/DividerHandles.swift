@@ -25,7 +25,7 @@ final class DividerHandleController {
             hideAll()
             return
         }
-        let group = SnapGroupManager.shared.members(of: display)
+        let group = SnapGroupManager.shared.visibleMembers(of: display)
         let dividers = LinkedResize.dividers(frames: group, config: Settings.shared.resizeConfig)
 
         while panels.count < dividers.count { panels.append(DividerPanel(controller: self)) }
@@ -47,7 +47,7 @@ final class DividerHandleController {
     func beginDrag(display: CGDirectDisplayID) {
         isDragging = true
         SnapGroupManager.shared.prune()
-        dragStartFrames = SnapGroupManager.shared.members(of: display)
+        dragStartFrames = SnapGroupManager.shared.visibleMembers(of: display)
     }
 
     func drag(_ divider: Divider<AXWindow>, display: CGDirectDisplayID, delta: CGFloat) {

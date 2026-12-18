@@ -20,7 +20,7 @@ struct HelpView: View {
                 }
                 Group {
                     Text("Layouts (drag to the top centre)").font(.headline)
-                    Text("Drag a window to the top centre of a display. A layout island drops down with seven layouts, the same on every display: quarters, left | right halves, ¼ ½ ¼, 3 columns, top / bottom halves, 3 rows and 4 rows. Hover a layout for 0.7 seconds (its bar fills) to pick it. It's saved for that display.")
+                    Text("Drag a window to the top centre of a display. A layout island drops down with seven layouts, the same on every display: quarters, left | right halves, ¼ ½ ¼, 3 columns, top / bottom halves, 3 rows and 4 rows. Hover a layout for 0.6 seconds (its bar fills) to pick it. It's saved for that display.")
                     Text("From then on, dragging any window near the top centre of that display shows the saved layout as a grid over the whole screen. Slots that already hold a snapped window are dimmed with the app's name, so you can fill the free ones window by window. Move to a zone and let go to snap there. Edge snapping is paused while the grid is up.")
                     Text("To change the layout, hover the \"Clear layout\" island at the top for one second until its bar fills. The island of layouts comes back so you can pick again. Saved layouts can also be cleared from the menu bar under Saved Layouts.")
                 }
@@ -28,6 +28,10 @@ struct HelpView: View {
                     Text("Your own layouts").font(.headline)
                     Text("Choose Layout Editor… in the menu bar. Click + for a new layout, then drag on the screen shape to draw zones. Edges snap to the grid (1/12 by default), so zones next to each other share an edge and resize together. Click a zone to select it, drag to move, drag its handles to resize, press Delete to remove it. Overlapping zones get an orange outline.")
                     Text("Choose whether a layout shows on all screens, landscape only or portrait only. Your layouts appear in the island after the seven defaults. Changes save as you go.")
+                }
+                Group {
+                    Text("Snap Assist").font(.headline)
+                    Text("After you drop a window into a slot of the grid, the other empty slots on that screen each list the windows open on your desktop (app icon, name and title). Click one to snap it into that slot, and keep going until every slot is filled. Esc, Skip or a click outside stops. Turn it off in the menu bar under Snap Assist.")
                 }
                 Group {
                     Text("Resizing snapped windows together").font(.headline)

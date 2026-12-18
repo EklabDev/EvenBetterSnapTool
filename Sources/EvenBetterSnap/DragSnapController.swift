@@ -40,6 +40,7 @@ final class DragSnapController {
 
     private func mouseDown() {
         drag = nil
+        if SnapAssistController.shared.isShown { return }
         guard Settings.shared.dragSnapping else { return }
         let p = ScreenSpace.mouse
         guard let w = AXWindow.at(p) else {
@@ -109,7 +110,7 @@ final class DragSnapController {
     /// corner snapping are skipped).
     ///
     /// State A (no saved layout): the layout island appears at the top centre; hover a
-    /// thumbnail for 0.7 s to save that layout for this display and go to state B.
+    /// thumbnail for 0.6 s to save that layout for this display and go to state B.
     /// State B (saved layout): the grid overlay covers the display for the rest of the
     /// drag and the zone under the cursor is the drop target. A "Clear layout" island
     /// sits at the top centre; hover it for 1 s to forget the layout and go back to A.
@@ -208,7 +209,7 @@ final class DragSnapController {
     /// Labels for zones already holding a snapped window on this display, so the grid
     /// shows which slots are free. The window being dragged doesn't count.
     private func occupants(of layout: SnapLayout, on screen: NSScreen, gap: CGFloat) -> [Int: String] {
-        let members = SnapGroupManager.shared.members(of: screen.displayID)
+        let members = SnapGroupManager.shared.visibleMembers(of: screen.displayID)
             .filter { $0.key != drag?.window }
         let windows = Array(members.keys)
         let frames = windows.map { $0.frame ?? members[$0]! }
@@ -272,9 +273,17 @@ final class DragSnapController {
         guard let d = drag, d.isWindowMove == true, let t = target else { return }
         let window = d.window
         let isMaximize = t.frame == UnitRect.full.frame(in: t.screen.ssVisibleFrame, gap: Settings.shared.gap)
+        // Dropped into a zone of the grid overlay: Snap Assist may offer windows for the rest.
+        let gridLayout = grid.isShown ? grid.layout : nil
         // Let the system finish its own drag before we move the window.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
             Snapper.snap(window, to: t.frame, on: t.screen, joinGroup: !isMaximize)
+            if let gridLayout {
+                // Give the window server a moment to report the new frame.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                    SnapAssistController.shared.offer(layout: gridLayout, screen: t.screen, after: window)
+                }
+            }
         }
     }
 }

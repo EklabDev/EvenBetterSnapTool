@@ -14,6 +14,7 @@ final class Settings: ObservableObject {
             Keys.linkedResize: true,
             Keys.dividerHandles: true,
             Keys.hotkeys: true,
+            Keys.snapAssist: true,
             Keys.gap: 0.0,
         ])
     }
@@ -24,6 +25,7 @@ final class Settings: ObservableObject {
         static let linkedResize = "linkedResize"
         static let dividerHandles = "dividerHandles"
         static let hotkeys = "hotkeys"
+        static let snapAssist = "snapAssist"
         static let gap = "gap"
     }
 
@@ -49,6 +51,12 @@ final class Settings: ObservableObject {
     var dividerHandles: Bool {
         get { defaults.bool(forKey: Keys.dividerHandles) }
         set { objectWillChange.send(); defaults.set(newValue, forKey: Keys.dividerHandles) }
+    }
+
+    /// After dropping a window into a grid layout, offer other windows for the empty slots.
+    var snapAssist: Bool {
+        get { defaults.bool(forKey: Keys.snapAssist) }
+        set { objectWillChange.send(); defaults.set(newValue, forKey: Keys.snapAssist) }
     }
 
     var hotkeys: Bool {

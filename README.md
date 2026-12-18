@@ -44,7 +44,7 @@ display you're dragging on: 360 pt wide, from the top edge down through the menu
 to 24 pt below it, so you reach it even when macOS stops the dragged window under the menu bar.
 
 1. **First time on a display:** drag a window to the top centre. A floating island of layouts
-   drops down with the default layouts (below). Hover a layout for **0.7 s**
+   drops down with the default layouts (below). Hover a layout for **0.6 s**
    (its progress bar fills) to pick it. The choice is saved for that display.
 2. **After that:** dragging a window near the top centre of that display (within about 720 pt
    across and 120 pt under the menu bar, wider than the island's own hot spot) immediately covers
@@ -53,7 +53,12 @@ to 24 pt below it, so you reach it even when macOS stops the dragged window unde
    are dimmed and show the app's name; dropping on one replaces that window. The grid stays up for the rest of the drag;
    move into a zone (it highlights, with the usual snap preview) and let go to snap there.
    Edge/corner snapping is paused while the grid is up.
-3. **Change it:** a small **Clear layout** island sits at the top centre while the grid is shown.
+3. **Snap Assist:** after you drop a window into a slot of the grid, the remaining empty slots
+   on that display each list the other windows open on your desktop (app icon, name and title;
+   no window thumbnails, so no Screen Recording permission). Click one to snap it there; the assist
+   carries on until every slot is filled. **Esc**, **Skip** or a click outside closes it. Hovering a
+   window highlights its slot. Menu bar › **Snap Assist** turns it off.
+4. **Change it:** a small **Clear layout** island sits at the top centre while the grid is shown.
    Hover it for **1 s** (its progress bar fills) to forget the layout; the layout island comes
    back in the same drag so you can pick again. Moving away early cancels.
 
@@ -111,7 +116,7 @@ that a display had saved sends that display back to the island.
 | `⌃⌥ ⌫` | Restore size from before snapping |
 | `⌃⌥⌘ →` | Move to next display |
 
-Menu bar options: drag snapping, layout picker (gates the island/grid flow), saved layouts, linked resize, divider handles, shortcuts,
+Menu bar options: drag snapping, layout picker (gates the island/grid flow), saved layouts, Snap Assist, linked resize, divider handles, shortcuts,
 gap between windows (0–16 pt), launch at login.
 
 ## Architecture
@@ -143,7 +148,15 @@ The app subscribes to that window's `AXMoved`/`AXResized` notifications. On a re
 the new frame with the stored one, and for each edge that moved it finds windows whose opposite edge
 touched the old edge (within a tolerance, since apps like Terminal size in character steps) and moves
 that edge too. Frames we set ourselves are briefly suppressed so it never loops. A move with no size
-change means the user is dragging the window away, so it leaves the group.
+change while the mouse button is down means the user is dragging the window away, so it leaves
+the group; a move nobody dragged (the app or macOS moved it) keeps it in.
+
+**Desktops (Spaces).** Groups are kept per display, and each member remembers its window-server id.
+Only members on the desktop currently shown (`CGWindowListCopyWindowInfo`, on-screen only, public
+API) take part in linked resize, divider handles, occupied slots and "replace the window in this
+zone", so snapping on Desktop 2 never evicts or moves windows snapped on Desktop 1. Move/resize
+notifications for a second after a Space switch are ignored, and a window only leaves its group
+when it is really closed (`kAXErrorInvalidUIElement`), not when it is on another Space or minimised.
 
 ## App icon
 

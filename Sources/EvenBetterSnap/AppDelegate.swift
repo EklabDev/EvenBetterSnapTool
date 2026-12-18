@@ -19,6 +19,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             LayoutEditorSnapshot.render(to: args[i + 1], portrait: args.contains("portrait"), overlap: args.contains("overlap"))
             exit(0)
         }
+        if let i = args.firstIndex(of: "--snapshot-snap-assist"), i + 1 < args.count {
+            SnapAssistSnapshot.render(to: args[i + 1])
+            exit(0)
+        }
         #endif
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem.button?.image = NSImage(systemSymbolName: "rectangle.split.2x1", accessibilityDescription: "EvenBetterSnap")
@@ -85,6 +89,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(toggle("Layout Picker at Top of Screen", settings.layoutPicker, #selector(togglePicker)))
         menu.addItem(savedLayoutsItem())
         menu.addItem(item("Layout Editor…", #selector(showLayoutEditor)))
+        menu.addItem(toggle("Snap Assist (offer windows for empty slots)", settings.snapAssist, #selector(toggleSnapAssist)))
         menu.addItem(toggle("Resize Snapped Windows Together", settings.linkedResize, #selector(toggleLinked)))
         menu.addItem(toggle("Show Divider Handles", settings.dividerHandles, #selector(toggleHandles)))
         menu.addItem(toggle("Keyboard Shortcuts", settings.hotkeys, #selector(toggleHotkeys)))
@@ -143,6 +148,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func clearAllSavedLayouts() { SavedLayouts.clearAll() }
 
+    @objc private func toggleSnapAssist() { Settings.shared.snapAssist.toggle() }
     @objc private func showLayoutEditor() { LayoutEditorWindowController.shared.show() }
 
     private func item(_ title: String, _ action: Selector, key: String = "") -> NSMenuItem {

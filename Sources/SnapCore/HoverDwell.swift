@@ -4,7 +4,7 @@ import Foundation
 /// How long the cursor must rest on an island item to activate it.
 public enum DwellTimes {
     /// Hover a layout thumbnail this long to pick it for the display.
-    public static let pickLayout: TimeInterval = 0.7
+    public static let pickLayout: TimeInterval = 0.6
     /// Hover the "Clear layout" island this long to forget the display's layout.
     public static let clearLayout: TimeInterval = 1.0
 }

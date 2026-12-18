@@ -343,12 +343,12 @@ final class LaterWindowTests: XCTestCase {
     let ultrawideVisible = CGRect(x: -3440, y: -55, width: 3440, height: 1335)
 
     func testDwellTimes() {
-        XCTAssertEqual(DwellTimes.pickLayout, 0.7)
+        XCTAssertEqual(DwellTimes.pickLayout, 0.6)
         XCTAssertEqual(DwellTimes.clearLayout, 1.0)
         var d = HoverDwell(duration: DwellTimes.pickLayout)
         _ = d.update(target: "quad", now: 0)
-        XCTAssertFalse(d.update(target: "quad", now: 0.6).fired, "0.5-0.6 s is no longer enough")
-        XCTAssertTrue(d.update(target: "quad", now: 0.7).fired)
+        XCTAssertFalse(d.update(target: "quad", now: 0.5).fired, "0.5 s is not enough")
+        XCTAssertTrue(d.update(target: "quad", now: 0.6).fired)
     }
 
     func testProximityIsWiderAndDeeperThanTrigger() {
@@ -385,5 +385,62 @@ final class LaterWindowTests: XCTestCase {
         XCTAssertEqual(occupied[2], 2)
         XCTAssertEqual(occupied[1], 1, "a small window inside a zone counts as occupying it")
         XCTAssertTrue(rows3.occupiedZones(by: [], in: area).isEmpty)
+    }
+}
+
+final class SpacesTests: XCTestCase {
+    let editorFrame = CGRect(x: 0, y: 33, width: 756, height: 949)
+    let browserFrame = CGRect(x: 756, y: 33, width: 756, height: 949)
+
+    func testMatchingByPidAndBounds() {
+        let list = [OnScreenWindow(windowID: 10, pid: 100, bounds: editorFrame),
+                    OnScreenWindow(windowID: 11, pid: 200, bounds: browserFrame.insetBy(dx: 0.5, dy: 0.5))]
+        XCTAssertEqual(WindowMatching.match(pid: 100, frame: editorFrame, in: list)?.windowID, 10)
+        XCTAssertEqual(WindowMatching.match(pid: 200, frame: browserFrame, in: list)?.windowID, 11, "half-point rounding is tolerated")
+        XCTAssertNil(WindowMatching.match(pid: 200, frame: editorFrame, in: list), "same frame, other app")
+        XCTAssertNil(WindowMatching.match(pid: 100, frame: editorFrame.offsetBy(dx: 40, dy: 0), in: list))
+    }
+
+    func testOnlyMembersOnTheActiveSpaceCount() {
+        // Desktop 1: editor (pid 100) + browser (pid 200). Desktop 2: terminal (pid 300) in the left half.
+        let members: [String: (pid: Int32, frame: CGRect)] = [
+            "editor": (100, editorFrame), "browser": (200, browserFrame), "terminal": (300, editorFrame),
+        ]
+        let frames = members.mapValues(\.frame)
+        let pid: (String) -> Int32 = { members[$0]!.pid }
+        let desktop1 = [OnScreenWindow(windowID: 1, pid: 100, bounds: editorFrame),
+                        OnScreenWindow(windowID: 2, pid: 200, bounds: browserFrame)]
+        let desktop2 = [OnScreenWindow(windowID: 3, pid: 300, bounds: editorFrame)]
+        XCTAssertEqual(Set(WindowMatching.visible(frames, pid: pid, in: desktop1).keys), ["editor", "browser"])
+        XCTAssertEqual(Set(WindowMatching.visible(frames, pid: pid, in: desktop2).keys), ["terminal"])
+        // So the divider is only between editor and browser on desktop 1.
+        let d = LinkedResize.dividers(frames: WindowMatching.visible(frames, pid: pid, in: desktop1))
+        XCTAssertEqual(d.count, 1)
+    }
+
+    func testAssistCandidates() {
+        let list = [
+            OnScreenWindow(windowID: 1, pid: 100, bounds: editorFrame),
+            OnScreenWindow(windowID: 2, pid: 200, bounds: browserFrame),
+            OnScreenWindow(windowID: 3, pid: 999, bounds: editorFrame),                      // our own app
+            OnScreenWindow(windowID: 4, pid: 300, bounds: CGRect(x: 0, y: 0, width: 1512, height: 33), layer: 25), // menu bar extra
+            OnScreenWindow(windowID: 5, pid: 400, bounds: CGRect(x: 10, y: 10, width: 30, height: 30)),           // tiny
+            OnScreenWindow(windowID: 6, pid: 500, bounds: editorFrame, alpha: 0),                                  // invisible
+        ]
+        let c = WindowMatching.assistCandidates(list, ownPID: 999, excluding: [1])
+        XCTAssertEqual(c.map(\.windowID), [2])
+    }
+
+    func testSpaceChangeSuppressesDetach() {
+        var guardrail = SpaceChangeGuard(grace: 1.0)
+        XCTAssertTrue(guardrail.shouldDetach(isPlainMove: true, mouseButtonDown: true, now: 5))
+        XCTAssertFalse(guardrail.shouldDetach(isPlainMove: true, mouseButtonDown: false, now: 5),
+                       "a move nobody is dragging (app or system moved it) keeps the group")
+        XCTAssertFalse(guardrail.shouldDetach(isPlainMove: false, mouseButtonDown: true, now: 5))
+        guardrail.spaceDidChange(at: 10)
+        XCTAssertTrue(guardrail.isSettling(at: 10.5))
+        XCTAssertFalse(guardrail.shouldDetach(isPlainMove: true, mouseButtonDown: true, now: 10.5))
+        XCTAssertFalse(guardrail.isSettling(at: 11.1))
+        XCTAssertTrue(guardrail.shouldDetach(isPlainMove: true, mouseButtonDown: true, now: 11.1))
     }
 }

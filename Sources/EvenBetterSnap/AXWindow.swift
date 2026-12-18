@@ -50,6 +50,18 @@ final class AXWindow: Hashable, CustomStringConvertible {
 
     var title: String? { element.attribute(kAXTitleAttribute) }
 
+    /// True only when the window definitely no longer exists. A window on another
+    /// Space, minimised, or in an app that is briefly busy is not gone.
+    var isGone: Bool {
+        var value: CFTypeRef?
+        return AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &value) == .invalidUIElement
+    }
+
+    func raise() {
+        AXUIElementPerformAction(element, kAXRaiseAction as CFString)
+        NSRunningApplication(processIdentifier: pid)?.activate()
+    }
+
     var isStandardWindow: Bool {
         let subrole: String? = element.attribute(kAXSubroleAttribute)
         return subrole == nil || subrole == kAXStandardWindowSubrole as String
