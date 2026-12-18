@@ -66,7 +66,27 @@ The island offers the same seven layouts on every display, landscape or portrait
 | 6 | 3 rows | Three equal rows |
 | 7 | 4 rows | Four equal rows |
 
-Thumbnails shrink if the island would be wider than 90% of the display.
+After these come your own layouts from the Layout Editor. Thumbnails shrink if the island would
+be wider than 90% of the display.
+
+### Layout Editor (custom layouts)
+
+Menu bar › **Layout Editor…** opens a window where you draw your own layouts:
+
+- **Left:** your custom layouts. **+** new, duplicate, **−** delete. Rename in the name field.
+- **Canvas:** a screen-shaped area. Pick its shape under **Preview shape**: Landscape 16:10,
+  Portrait 10:16, or any connected display (real aspect ratio).
+- **Drag on empty space** to draw a zone. Edges snap to the **Grid** (1/4, 1/6, 1/8, 1/12 default,
+  1/24), so zones drawn next to each other share exact edges and resize together after snapping.
+- **Click** a zone to select it, **drag** it to move, drag its **corner/edge handles** to resize,
+  **Delete** (or Delete Zone) removes it. Zones are numbered in the order they appear in the grid overlay.
+- Overlapping zones are allowed but get a dashed orange outline and a warning.
+- **Show on:** All screens, Landscape only or Portrait only. The island only offers the layout on
+  matching displays.
+
+Changes save as you go (JSON in UserDefaults) and show up in the island on the next drag. Custom
+layouts work with the saved-per-display grid overlay and its Clear island. Deleting a custom layout
+that a display had saved sends that display back to the island.
 
 ### Shortcuts
 
@@ -94,6 +114,7 @@ Sources/SnapCore          Pure Swift, no AppKit, unit tested
   SnapAction.swift        Keyboard actions → zones (orientation-aware)
   DragSnapResolver.swift  Cursor at edge/corner → zone
   HoverDwell.swift        Hover-to-activate timing, zone hit-testing, saved-layout lookup
+  CustomLayouts.swift     Custom layout model (Codable), screen filter, editor grid snapping
   LinkedResize.swift      Co-resize maths: propagate edge moves, find/move dividers, nudge
 Sources/EvenBetterSnap    The app
   AXWindow.swift          Accessibility wrapper (get/set frames of other apps' windows)
@@ -103,6 +124,8 @@ Sources/EvenBetterSnap    The app
   DividerHandles.swift    Floating grab handles on shared edges
   DragSnapController.swift, Overlays.swift  Drag-to-snap, preview, layout island, grid overlay
   SavedLayouts.swift      Per-display saved layout (UserDefaults, keyed by display UUID)
+  CustomLayoutStore.swift Custom layouts as JSON in UserDefaults
+  LayoutEditor.swift      Layout Editor window: SwiftUI list/controls + AppKit drawing canvas
   HotKeys.swift           Carbon global hotkeys
   AppDelegate.swift, HelpView.swift, Settings.swift  Menu bar UI and preferences
 ```
@@ -117,13 +140,16 @@ change means the user is dragging the window away, so it leaves the group.
 ## Testing
 
 ```bash
-swift test          # SnapCore: layouts, edge regions, linked resize, dividers, hover dwell
+swift test          # SnapCore: layouts, edge regions, linked resize, dividers, hover dwell, editor grid
+
+# Debug builds can render the Layout Editor (sample data, nothing saved) to a PNG:
+swift build && .build/debug/EvenBetterSnap --snapshot-layout-editor /tmp/editor.png   # or add: portrait | overlap
 ```
 
 ## Roadmap
 
 - **v0.1 (this):** edge/corner snapping, portrait rows, layout island with saved per-display grid overlay, linked resize, divider handles, shortcuts, gaps.
-- **v0.2:** custom shortcut recorder, custom layouts editor (e.g. 40/60 rows).
+- **v0.2:** custom shortcut recorder, "fill remaining space" in the Layout Editor.
 - **v0.3:** "snap assist": after snapping one window, offer the other open windows to fill the remaining zones.
 - **v0.4:** save/restore workspaces (window sets per display arrangement), Stage Manager / Spaces polish.
 - **Distribution:** Developer ID signing + notarization, Sparkle updates, or App Store (requires sandbox

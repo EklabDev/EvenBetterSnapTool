@@ -10,6 +10,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var settingsWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        #if DEBUG
+        // Debug builds only: `EvenBetterSnap --snapshot-layout-editor out.png [portrait|overlap]`
+        // renders the editor with sample layouts to a PNG and quits. Used to check the UI
+        // without driving the real screen.
+        let args = CommandLine.arguments
+        if let i = args.firstIndex(of: "--snapshot-layout-editor"), i + 1 < args.count {
+            LayoutEditorSnapshot.render(to: args[i + 1], portrait: args.contains("portrait"), overlap: args.contains("overlap"))
+            exit(0)
+        }
+        #endif
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem.button?.image = NSImage(systemSymbolName: "rectangle.split.2x1", accessibilityDescription: "EvenBetterSnap")
         let menu = NSMenu()
@@ -74,6 +84,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(toggle("Drag to Edges to Snap", settings.dragSnapping, #selector(toggleDrag)))
         menu.addItem(toggle("Layout Picker at Top of Screen", settings.layoutPicker, #selector(togglePicker)))
         menu.addItem(savedLayoutsItem())
+        menu.addItem(item("Layout Editor…", #selector(showLayoutEditor)))
         menu.addItem(toggle("Resize Snapped Windows Together", settings.linkedResize, #selector(toggleLinked)))
         menu.addItem(toggle("Show Divider Handles", settings.dividerHandles, #selector(toggleHandles)))
         menu.addItem(toggle("Keyboard Shortcuts", settings.hotkeys, #selector(toggleHotkeys)))
@@ -131,6 +142,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func clearAllSavedLayouts() { SavedLayouts.clearAll() }
+
+    @objc private func showLayoutEditor() { LayoutEditorWindowController.shared.show() }
 
     private func item(_ title: String, _ action: Selector, key: String = "") -> NSMenuItem {
         let it = NSMenuItem(title: title, action: action, keyEquivalent: key)

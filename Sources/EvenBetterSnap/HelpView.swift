@@ -16,6 +16,11 @@ struct HelpView: View {
                     Text("To change the layout, hover the \"Clear layout\" island at the top for one second until its bar fills. The island of layouts comes back so you can pick again. Saved layouts can also be cleared from the menu bar under Saved Layouts.")
                 }
                 Group {
+                    Text("Your own layouts").font(.headline)
+                    Text("Choose Layout Editor… in the menu bar. Click + for a new layout, then drag on the screen shape to draw zones. Edges snap to the grid (1/12 by default), so zones next to each other share an edge and resize together. Click a zone to select it, drag to move, drag its handles to resize, press Delete to remove it. Overlapping zones get an orange outline.")
+                    Text("Choose whether a layout shows on all screens, landscape only or portrait only. Your layouts appear in the island after the seven defaults. Changes save as you go.")
+                }
+                Group {
                     Text("Resizing snapped windows together").font(.headline)
                     Text("Windows snapped next to each other are linked. Resize one from the shared edge and its neighbour follows, or drag the handle on the line between them. ⌃⌥= and ⌃⌥- grow or shrink the focused window and its neighbours fill the space. Drag a window away to unlink it.")
                 }

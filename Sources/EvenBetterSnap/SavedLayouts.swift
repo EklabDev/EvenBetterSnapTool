@@ -13,10 +13,10 @@ enum SavedLayouts {
     }
 
     /// The saved layout for a display, if one is saved and still offered for the
-    /// display's current orientation.
+    /// display's current orientation (a deleted custom layout isn't).
     static func layout(for screen: NSScreen) -> SnapLayout? {
         guard let id = all[screen.stableID] else { return nil }
-        return LayoutCatalog.layout(id: id, for: screen.orientation)
+        return LayoutCatalog.layout(id: id, for: screen.orientation, custom: CustomLayoutStore.all)
     }
 
     static func save(_ layout: SnapLayout, for screen: NSScreen) {

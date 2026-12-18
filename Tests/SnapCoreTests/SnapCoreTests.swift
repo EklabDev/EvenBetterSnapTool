@@ -204,3 +204,85 @@ final class SavedLayoutLookupTests: XCTestCase {
         XCTAssertEqual(quad.zoneIndex(at: CGPoint(x: 1400, y: 2000), in: area), 3)
     }
 }
+
+final class CustomLayoutTests: XCTestCase {
+    func testDrawnRectSnapsToGrid() {
+        // Drag from roughly 1/12 to roughly 5/12 across, top to 30% down, on a 12-step grid.
+        let z = ZoneGrid.zone(from: CGPoint(x: 0.09, y: 0.02), to: CGPoint(x: 0.40, y: 0.30), steps: 12)!
+        XCTAssertEqual(z.x, 1.0 / 12, accuracy: 1e-12)
+        XCTAssertEqual(z.x + z.w, 5.0 / 12, accuracy: 1e-12)
+        XCTAssertEqual(z.y, 0, accuracy: 1e-12)
+        XCTAssertEqual(z.y + z.h, 4.0 / 12, accuracy: 1e-12)
+        // Dragging backwards gives the same zone.
+        XCTAssertEqual(ZoneGrid.zone(from: CGPoint(x: 0.40, y: 0.30), to: CGPoint(x: 0.09, y: 0.02), steps: 12), z)
+    }
+
+    func testDrawnRectIsClampedToScreen() {
+        let z = ZoneGrid.zone(from: CGPoint(x: -0.3, y: -1), to: CGPoint(x: 1.4, y: 0.5), steps: 4)!
+        XCTAssertEqual(z, UnitRect(0, 0, 1, 0.5))
+    }
+
+    func testTinyDragCollapses() {
+        XCTAssertNil(ZoneGrid.zone(from: CGPoint(x: 0.5, y: 0.5), to: CGPoint(x: 0.52, y: 0.9), steps: 4))
+    }
+
+    func testNeighboursShareExactPixelEdges() {
+        let a = ZoneGrid.zone(from: CGPoint(x: 0, y: 0), to: CGPoint(x: 0.34, y: 1), steps: 12)!
+        let b = ZoneGrid.zone(from: CGPoint(x: 0.33, y: 0), to: CGPoint(x: 1, y: 1), steps: 12)!
+        let area = CGRect(x: 0, y: 25, width: 2560, height: 1415)
+        XCTAssertEqual(a.frame(in: area).maxX, b.frame(in: area).minX)
+    }
+
+    func testMoveStaysInsideAndOnGrid() {
+        let z = UnitRect(0.25, 0.25, 0.5, 0.5)
+        XCTAssertEqual(ZoneGrid.move(z, du: 0.9, dv: -0.9, steps: 4), UnitRect(0.5, 0, 0.5, 0.5))
+        let nudged = ZoneGrid.move(z, du: 0.1, dv: 0, steps: 12)
+        XCTAssertEqual(nudged.x, 4.0 / 12, accuracy: 1e-12)
+    }
+
+    func testResizeKeepsMinimumStep() {
+        let z = UnitRect(0.25, 0, 0.5, 1)
+        let wider = ZoneGrid.resize(z, edges: .right, to: CGPoint(x: 0.97, y: 0.5), steps: 4)
+        XCTAssertEqual(wider, UnitRect(0.25, 0, 0.75, 1))
+        let crushed = ZoneGrid.resize(z, edges: .left, to: CGPoint(x: 0.99, y: 0.5), steps: 4)
+        XCTAssertEqual(crushed.w, 0.25, accuracy: 1e-12)
+        XCTAssertEqual(crushed.x + crushed.w, 0.75, accuracy: 1e-12)
+        let corner = ZoneGrid.resize(z, edges: [.top, .left], to: CGPoint(x: 0, y: 0.5), steps: 4)
+        XCTAssertEqual(corner, UnitRect(0, 0.5, 0.75, 0.5))
+    }
+
+    func testOverlapDetection() {
+        let zones = [UnitRect(0, 0, 0.5, 1), UnitRect(0.5, 0, 0.5, 1), UnitRect(0.25, 0.25, 0.5, 0.5)]
+        XCTAssertEqual(ZoneGrid.overlapping(zones), [0, 1, 2])
+        XCTAssertEqual(ZoneGrid.overlapping(Array(zones.prefix(2))), [], "touching edges are not overlaps")
+    }
+
+    func testCodableRoundTrip() throws {
+        let layouts = [
+            CustomLayout(name: "Editor + 2", zones: [UnitRect(0, 0, 2.0 / 3, 1), UnitRect(2.0 / 3, 0, 1.0 / 3, 0.5),
+                                                     UnitRect(2.0 / 3, 0.5, 1.0 / 3, 0.5)], screens: .landscape),
+            CustomLayout(name: "Tall", zones: [UnitRect(0, 0, 1, 0.6)], screens: .portrait),
+        ]
+        let decoded = try CustomLayout.decode(CustomLayout.encode(layouts))
+        XCTAssertEqual(decoded, layouts)
+    }
+
+    func testIslandIncludesCustomLayoutsByOrientation() {
+        let wide = CustomLayout(name: "Wide", zones: [UnitRect(0, 0, 0.7, 1), UnitRect(0.7, 0, 0.3, 1)], screens: .landscape)
+        let tall = CustomLayout(name: "Tall", zones: [UnitRect(0, 0, 1, 0.7), UnitRect(0, 0.7, 1, 0.3)], screens: .portrait)
+        let any = CustomLayout(name: "Any", zones: [UnitRect(0, 0, 1, 1)], screens: .all)
+        let empty = CustomLayout(name: "Empty", zones: [], screens: .all)
+        let custom = [wide, tall, any, empty]
+
+        let land = LayoutCatalog.layouts(for: .landscape, custom: custom).map(\.name)
+        XCTAssertEqual(Array(land.prefix(7)), LayoutCatalog.defaults.map(\.name), "defaults come first")
+        XCTAssertEqual(Array(land.dropFirst(7)), ["Wide", "Any"])
+        let port = LayoutCatalog.layouts(for: .portrait, custom: custom).map(\.name)
+        XCTAssertEqual(Array(port.dropFirst(7)), ["Tall", "Any"])
+
+        XCTAssertNotNil(LayoutCatalog.layout(id: wide.layoutID, for: .landscape, custom: custom))
+        XCTAssertNil(LayoutCatalog.layout(id: wide.layoutID, for: .portrait, custom: custom))
+        // Deleted custom layout: the saved id no longer resolves, so the island comes back.
+        XCTAssertNil(LayoutCatalog.layout(id: wide.layoutID, for: .landscape, custom: [tall]))
+    }
+}

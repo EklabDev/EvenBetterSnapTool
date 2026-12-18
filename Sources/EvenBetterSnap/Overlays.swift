@@ -84,7 +84,8 @@ final class LayoutPickerPanel: OverlayPanel {
     func show(on screen: NSScreen) {
         if isVisible, targetScreen == screen { return }
         targetScreen = screen
-        pickerView.configure(layouts: LayoutCatalog.layouts(for: screen.orientation), screenSize: screen.frame.size)
+        pickerView.configure(layouts: LayoutCatalog.layouts(for: screen.orientation, custom: CustomLayoutStore.all),
+                             screenSize: screen.frame.size)
         setFrame(ScreenSpace.toCocoa(islandRect(size: pickerView.fittingSizeForLayouts, on: screen)), display: true)
         orderFrontRegardless()
     }
@@ -126,7 +127,7 @@ final class LayoutPickerView: NSView {
         let preferred: CGFloat = screenSize.height > screenSize.width ? 60 : 110
         let count = CGFloat(max(1, layouts.count))
         let fit = ((screenSize.width * 0.9 - pad) / count - pad).rounded(.down)
-        let w = max(28, min(preferred, fit))
+        let w = max(20, min(preferred, fit))
         thumbSize = CGSize(width: w, height: (w * screenSize.height / max(1, screenSize.width)).rounded())
         frame = NSRect(origin: .zero, size: fittingSizeForLayouts)
         needsDisplay = true
@@ -164,9 +165,13 @@ final class LayoutPickerView: NSView {
         NSColor.separatorColor.setStroke()
         bg.stroke()
 
+        let style = NSMutableParagraphStyle()
+        style.alignment = .center
+        style.lineBreakMode = .byTruncatingTail
         let attrs: [NSAttributedString.Key: Any] = [
             .font: NSFont.systemFont(ofSize: 10),
             .foregroundColor: NSColor.secondaryLabelColor,
+            .paragraphStyle: style,
         ]
         for (i, layout) in layouts.enumerated() {
             let t = thumbRect(i)
@@ -186,9 +191,10 @@ final class LayoutPickerView: NSView {
                 NSBezierPath(roundedRect: CGRect(x: track.minX, y: track.minY, width: track.width * CGFloat(p), height: track.height),
                              xRadius: 1.5, yRadius: 1.5).fill()
             }
-            let text = layout.name as NSString
-            let size = text.size(withAttributes: attrs)
-            text.draw(at: NSPoint(x: t.midX - size.width / 2, y: t.maxY + 8), withAttributes: attrs)
+            // Caption, truncated to its slot so long custom names don't overlap.
+            let caption = CGRect(x: t.minX - pad / 2 + 1, y: t.maxY + 8, width: t.width + pad - 2, height: 14)
+            (layout.name as NSString).draw(with: caption, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine],
+                                           attributes: attrs)
         }
     }
 }
