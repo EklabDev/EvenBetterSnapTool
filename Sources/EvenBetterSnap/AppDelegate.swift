@@ -73,6 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(toggle("Drag to Edges to Snap", settings.dragSnapping, #selector(toggleDrag)))
         menu.addItem(toggle("Layout Picker at Top of Screen", settings.layoutPicker, #selector(togglePicker)))
+        menu.addItem(savedLayoutsItem())
         menu.addItem(toggle("Resize Snapped Windows Together", settings.linkedResize, #selector(toggleLinked)))
         menu.addItem(toggle("Show Divider Handles", settings.dividerHandles, #selector(toggleHandles)))
         menu.addItem(toggle("Keyboard Shortcuts", settings.hotkeys, #selector(toggleHotkeys)))
@@ -94,6 +95,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(item("Quit EvenBetterSnap", #selector(quit), key: "q"))
     }
+
+    /// "Saved Layouts" submenu: each connected display with its saved layout and a Clear item.
+    private func savedLayoutsItem() -> NSMenuItem {
+        let sub = NSMenu()
+        sub.autoenablesItems = false
+        var anySaved = false
+        for (i, screen) in NSScreen.screens.enumerated() {
+            if i > 0 { sub.addItem(.separator()) }
+            let saved = SavedLayouts.layout(for: screen)
+            let orientation = screen.orientation == .portrait ? "portrait" : "landscape"
+            let label = NSMenuItem(title: "\(screen.localizedName) (\(orientation)): \(saved?.name ?? "None")",
+                                   action: nil, keyEquivalent: "")
+            label.isEnabled = false
+            sub.addItem(label)
+            let clear = item("Clear", #selector(clearSavedLayout(_:)))
+            clear.indentationLevel = 1
+            clear.representedObject = screen.stableID
+            clear.isEnabled = saved != nil
+            sub.addItem(clear)
+            anySaved = anySaved || saved != nil
+        }
+        sub.addItem(.separator())
+        let all = item("Clear All", #selector(clearAllSavedLayouts))
+        all.isEnabled = anySaved
+        sub.addItem(all)
+        let it = NSMenuItem(title: "Saved Layouts", action: nil, keyEquivalent: "")
+        it.submenu = sub
+        return it
+    }
+
+    @objc private func clearSavedLayout(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String else { return }
+        SavedLayouts.clear(screenID: id)
+    }
+
+    @objc private func clearAllSavedLayouts() { SavedLayouts.clearAll() }
 
     private func item(_ title: String, _ action: Selector, key: String = "") -> NSMenuItem {
         let it = NSMenuItem(title: title, action: action, keyEquivalent: key)

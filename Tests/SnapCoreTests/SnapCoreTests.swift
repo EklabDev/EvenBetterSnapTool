@@ -125,3 +125,72 @@ final class LinkedResizeTests: XCTestCase {
         XCTAssertEqual(out["browser"]!.width, 1180)
     }
 }
+
+final class HoverDwellTests: XCTestCase {
+    func testFiresOnceAfterDuration() {
+        var d = HoverDwell(duration: 0.5)
+        XCTAssertEqual(d.update(target: "rows3", now: 10).progress, 0)
+        let mid = d.update(target: "rows3", now: 10.25)
+        XCTAssertEqual(mid.progress, 0.5, accuracy: 1e-9)
+        XCTAssertFalse(mid.fired)
+        let done = d.update(target: "rows3", now: 10.5)
+        XCTAssertEqual(done.progress, 1)
+        XCTAssertTrue(done.fired)
+        let after = d.update(target: "rows3", now: 11)
+        XCTAssertEqual(after.progress, 1)
+        XCTAssertFalse(after.fired, "fires only once per hover")
+    }
+
+    func testChangingTargetRestarts() {
+        var d = HoverDwell(duration: 0.5)
+        _ = d.update(target: "rows2", now: 0)
+        _ = d.update(target: "rows2", now: 0.4)
+        let switched = d.update(target: "rows3", now: 0.45)
+        XCTAssertEqual(switched.progress, 0)
+        XCTAssertFalse(d.update(target: "rows3", now: 0.9).fired)
+        XCTAssertTrue(d.update(target: "rows3", now: 1.0).fired)
+    }
+
+    func testLeavingResets() {
+        var d = HoverDwell(duration: 1.0)
+        _ = d.update(target: "clear", now: 0)
+        _ = d.update(target: "clear", now: 0.9)
+        XCTAssertEqual(d.update(target: nil, now: 0.95).progress, 0)
+        XCTAssertNil(d.target)
+        XCTAssertEqual(d.update(target: "clear", now: 1.0).progress, 0)
+        XCTAssertFalse(d.update(target: "clear", now: 1.5).fired)
+        XCTAssertTrue(d.update(target: "clear", now: 2.0).fired)
+    }
+
+    func testRefiresAfterLeavingAndReturning() {
+        var d = HoverDwell(duration: 0.5)
+        _ = d.update(target: "a", now: 0)
+        XCTAssertTrue(d.update(target: "a", now: 0.6).fired)
+        _ = d.update(target: nil, now: 0.7)
+        _ = d.update(target: "a", now: 0.8)
+        XCTAssertTrue(d.update(target: "a", now: 1.3).fired)
+    }
+}
+
+final class SavedLayoutLookupTests: XCTestCase {
+    func testLookupIsOrientationAware() {
+        XCTAssertEqual(LayoutCatalog.layout(id: "rows3", for: .portrait)?.name, "3 rows")
+        XCTAssertNil(LayoutCatalog.layout(id: "rows3", for: .landscape), "rotated display: saved id no longer offered")
+        XCTAssertNotNil(LayoutCatalog.layout(id: "quad", for: .landscape))
+        XCTAssertNotNil(LayoutCatalog.layout(id: "quad", for: .portrait))
+    }
+
+    func testZoneHitTest() {
+        let area = CGRect(x: 0, y: 25, width: 1440, height: 2535)
+        let rows4 = LayoutCatalog.layout(id: "rows4", for: .portrait)!
+        XCTAssertEqual(rows4.zoneIndex(at: CGPoint(x: 700, y: 30), in: area), 0)
+        XCTAssertEqual(rows4.zoneIndex(at: CGPoint(x: 700, y: 25 + 2535 * 0.6), in: area), 2)
+        XCTAssertEqual(rows4.zoneIndex(at: CGPoint(x: 700, y: 2559), in: area), 3)
+        // Cursor up in the menu bar is clamped onto the top row.
+        XCTAssertEqual(rows4.zoneIndex(at: CGPoint(x: 700, y: 2), in: area), 0)
+
+        let oneOverTwo = LayoutCatalog.layout(id: "top1bottom2", for: .portrait)!
+        XCTAssertEqual(oneOverTwo.zoneIndex(at: CGPoint(x: 100, y: 2000), in: area), 1)
+        XCTAssertEqual(oneOverTwo.zoneIndex(at: CGPoint(x: 1400, y: 2000), in: area), 2)
+    }
+}

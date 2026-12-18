@@ -32,9 +32,27 @@ first so the two don't fight over the same shortcuts.
 | How | What |
 |---|---|
 | Drag a window to a screen edge / corner | Halves and quarters (portrait: top / bottom halves) |
-| Drag a window to the **top centre** of a display | Layout picker: drop onto any zone (rows, columns, grids) |
+| Drag a window to the **top centre** of a display | Layout island (first time) or the saved grid overlay (see below) |
 | Drag the handle between snapped windows | Resizes both (or all four in a grid) at once |
 | Resize a snapped window from its shared edge | Neighbour follows |
+
+### Layout island and saved grid
+
+1. **First time on a display:** drag a window to the top centre. A floating island of layouts
+   drops down (rows on portrait, columns/grids on landscape). Hover a layout for **0.5 s**
+   (its progress bar fills) to pick it. The choice is saved for that display.
+2. **After that:** dragging a window to the top centre of that display immediately covers the
+   screen with the saved layout's grid, numbered zones. The grid stays up for the rest of the drag;
+   move into a zone (it highlights, with the usual snap preview) and let go to snap there.
+   Edge/corner snapping is paused while the grid is up.
+3. **Change it:** a small **Clear layout** island sits at the top centre while the grid is shown.
+   Hover it for **1 s** (its progress bar fills) to forget the layout; the layout island comes
+   back in the same drag so you can pick again. Moving away early cancels.
+
+Layouts are remembered per display (by display UUID), so a portrait monitor can keep 4 rows while
+the laptop screen keeps halves. If a display is rotated and its saved layout doesn't exist for
+the new orientation, you get the island again. Menu bar › **Saved Layouts** lists each display's
+layout with **Clear** / **Clear All**.
 
 ### Shortcuts
 
@@ -51,7 +69,7 @@ first so the two don't fight over the same shortcuts.
 | `⌃⌥ ⌫` | Restore size from before snapping |
 | `⌃⌥⌘ →` | Move to next display |
 
-Menu bar options: drag snapping, layout picker, linked resize, divider handles, shortcuts,
+Menu bar options: drag snapping, layout picker (gates the island/grid flow), saved layouts, linked resize, divider handles, shortcuts,
 gap between windows (0–16 pt), launch at login.
 
 ## Architecture
@@ -61,6 +79,7 @@ Sources/SnapCore          Pure Swift, no AppKit, unit tested
   Layouts.swift           UnitRect zones, layout catalog per orientation
   SnapAction.swift        Keyboard actions → zones (orientation-aware)
   DragSnapResolver.swift  Cursor at edge/corner → zone
+  HoverDwell.swift        Hover-to-activate timing, zone hit-testing, saved-layout lookup
   LinkedResize.swift      Co-resize maths: propagate edge moves, find/move dividers, nudge
 Sources/EvenBetterSnap    The app
   AXWindow.swift          Accessibility wrapper (get/set frames of other apps' windows)
@@ -68,7 +87,8 @@ Sources/EvenBetterSnap    The app
   Snapper.swift           Runs actions, remembers pre-snap frames
   SnapGroupManager.swift  Snap groups per display + AXObserver resize/move notifications
   DividerHandles.swift    Floating grab handles on shared edges
-  DragSnapController.swift, Overlays.swift  Drag-to-snap, preview, layout picker
+  DragSnapController.swift, Overlays.swift  Drag-to-snap, preview, layout island, grid overlay
+  SavedLayouts.swift      Per-display saved layout (UserDefaults, keyed by display UUID)
   HotKeys.swift           Carbon global hotkeys
   AppDelegate.swift, HelpView.swift, Settings.swift  Menu bar UI and preferences
 ```
@@ -83,13 +103,13 @@ change means the user is dragging the window away, so it leaves the group.
 ## Testing
 
 ```bash
-swift test          # SnapCore: layouts, edge regions, linked resize, dividers
+swift test          # SnapCore: layouts, edge regions, linked resize, dividers, hover dwell
 ```
 
 ## Roadmap
 
-- **v0.1 (this):** edge/corner snapping, portrait rows, layout picker, linked resize, divider handles, shortcuts, gaps.
-- **v0.2:** custom shortcut recorder, custom layouts editor (e.g. 40/60 rows), per-display default layout.
+- **v0.1 (this):** edge/corner snapping, portrait rows, layout island with saved per-display grid overlay, linked resize, divider handles, shortcuts, gaps.
+- **v0.2:** custom shortcut recorder, custom layouts editor (e.g. 40/60 rows).
 - **v0.3:** "snap assist": after snapping one window, offer the other open windows to fill the remaining zones.
 - **v0.4:** save/restore workspaces (window sets per display arrangement), Stage Manager / Spaces polish.
 - **Distribution:** Developer ID signing + notarization, Sparkle updates, or App Store (requires sandbox

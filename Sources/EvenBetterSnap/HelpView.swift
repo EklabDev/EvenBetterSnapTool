@@ -8,7 +8,12 @@ struct HelpView: View {
                 Group {
                     Text("Snapping").font(.headline)
                     Text("Drag a window by its title bar to a screen edge or corner. On a portrait display the top and bottom edges snap to the top and bottom halves.")
-                    Text("Drag a window to the top centre of any display to open the layout picker. Drop it on a zone: portrait displays offer 2, 3 or 4 rows; landscape displays offer columns and grids.")
+                }
+                Group {
+                    Text("Layouts (drag to the top centre)").font(.headline)
+                    Text("Drag a window to the top centre of a display. A layout island drops down: portrait displays offer 2, 3 or 4 rows, landscape displays offer columns and grids. Hover a layout for half a second (its bar fills) to pick it. It's saved for that display.")
+                    Text("From then on, dragging a window to the top centre of that display shows the saved layout as a grid over the whole screen. Move to a zone and let go to snap there. Edge snapping is paused while the grid is up.")
+                    Text("To change the layout, hover the \"Clear layout\" island at the top for one second until its bar fills. The island of layouts comes back so you can pick again. Saved layouts can also be cleared from the menu bar under Saved Layouts.")
                 }
                 Group {
                     Text("Resizing snapped windows together").font(.headline)

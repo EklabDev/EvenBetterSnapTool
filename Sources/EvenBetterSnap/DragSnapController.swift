@@ -3,7 +3,8 @@ import SnapCore
 
 /// Watches mouse drags system-wide. When the user drags a window to a screen edge
 /// or corner, shows a preview and snaps on release. Dragging to the top centre
-/// opens the layout picker (rows for portrait displays, columns/grids for landscape).
+/// opens the layout island (rows for portrait displays, columns/grids for landscape);
+/// the picked layout is saved per display and shown as a full-screen grid next time.
 final class DragSnapController {
     static let shared = DragSnapController()
 
@@ -19,6 +20,14 @@ final class DragSnapController {
     private var target: (frame: CGRect, screen: NSScreen)?
     private let preview = SnapPreviewPanel()
     private let picker = LayoutPickerPanel()
+    private let grid = GridOverlayPanel()
+    private let clearIsland = ClearLayoutIslandPanel()
+    private var flowScreen: NSScreen?
+    private var pickerDwell = HoverDwell(duration: 0.5)
+    private var clearDwell = HoverDwell(duration: 1.0)
+    private var pickerBlockedID: String?
+    private var clearBlocked = false
+    private var ticker: Timer?
 
     func start() {
         guard monitors.isEmpty else { return }
@@ -62,22 +71,11 @@ final class DragSnapController {
         guard let screen = NSScreen.at(p) else { return }
         let gap = Settings.shared.gap
 
-        // Layout picker at the top centre of the display.
-        if Settings.shared.layoutPicker {
-            let trigger = DragSnapResolver.layoutPickerTrigger(screen: screen.ssFrame)
-            if picker.isShown && picker.targetScreen == screen && picker.hitArea.contains(p) || trigger.contains(p) {
-                picker.show(on: screen)
-                if let hit = picker.zone(at: p) {
-                    let frame = hit.0.zones[hit.1].frame(in: screen.ssVisibleFrame, gap: gap)
-                    setTarget(frame, screen)
-                } else {
-                    clearTarget()
-                }
-                return
-            } else if picker.isShown {
-                picker.hide()
-            }
+        if Settings.shared.layoutPicker, updateLayoutFlow(p, screen: screen, gap: gap) {
+            updateTicker()
+            return
         }
+        updateTicker()
 
         // Edges and corners.
         if let region = DragSnapResolver.region(cursor: p, screen: screen.ssFrame),
@@ -86,6 +84,137 @@ final class DragSnapController {
         } else {
             clearTarget()
         }
+    }
+
+    // MARK: Layout island → saved grid overlay
+
+    /// Drives the top-of-screen flow. Returns true when it owns the cursor (edge and
+    /// corner snapping are skipped).
+    ///
+    /// State A (no saved layout): the layout island appears at the top centre; hover a
+    /// thumbnail for 0.5 s to save that layout for this display and go to state B.
+    /// State B (saved layout): the grid overlay covers the display for the rest of the
+    /// drag and the zone under the cursor is the drop target. A "Clear layout" island
+    /// sits at the top centre; hover it for 1 s to forget the layout and go back to A.
+    private func updateLayoutFlow(_ p: CGPoint, screen: NSScreen, gap: CGFloat) -> Bool {
+        // Moved to another display: drop the old display's island/overlay.
+        if let s = flowScreen, s != screen { hideLayoutFlow() }
+        let now = ProcessInfo.processInfo.systemUptime
+        let trigger = DragSnapResolver.layoutPickerTrigger(screen: screen.ssFrame)
+
+        // State B: overlay is up and stays up until mouse up.
+        if grid.isShown, let layout = grid.layout {
+            let onClear = clearIsland.hitArea.contains(p)
+            if !onClear { clearBlocked = false }
+            let dwell = clearDwell.update(target: onClear && !clearBlocked ? "clear" : nil, now: now)
+            clearIsland.setProgress(clearDwell.target == nil ? nil : dwell.progress)
+            if dwell.fired {
+                SavedLayouts.clear(screen)
+                grid.hide()
+                clearIsland.hide()
+                clearDwell.reset()
+                clearTarget()
+                showPicker(on: screen, at: p)
+                return true
+            }
+            if onClear {
+                grid.clearHighlight()
+                clearTarget()
+            } else if let i = grid.zoneIndex(at: p) {
+                setTarget(layout.zones[i].frame(in: screen.ssVisibleFrame, gap: gap), screen)
+            } else {
+                clearTarget()
+            }
+            return true
+        }
+
+        // State A: island is up while the cursor stays near it.
+        if picker.isShown {
+            if picker.hitArea.contains(p) || trigger.contains(p) {
+                clearTarget()
+                var hovered = picker.layout(at: p)
+                if hovered?.id != pickerBlockedID { pickerBlockedID = nil }
+                if hovered?.id == pickerBlockedID { hovered = nil }
+                let dwell = pickerDwell.update(target: hovered?.id, now: now)
+                picker.setDwell(hovered?.id, progress: dwell.progress)
+                if dwell.fired, let layout = hovered {
+                    SavedLayouts.save(layout, for: screen)
+                    picker.hide()
+                    pickerDwell.reset()
+                    showGrid(layout, on: screen, at: p, gap: gap)
+                    _ = grid.zoneIndex(at: p)
+                }
+                return true
+            }
+            picker.hide()
+            pickerDwell.reset()
+            flowScreen = nil
+        }
+
+        // Entering the top-centre trigger.
+        if trigger.contains(p) {
+            if let saved = SavedLayouts.layout(for: screen) {
+                showGrid(saved, on: screen, at: p, gap: gap)
+                if let i = grid.zoneIndex(at: p) {
+                    setTarget(saved.zones[i].frame(in: screen.ssVisibleFrame, gap: gap), screen)
+                }
+            } else {
+                clearTarget()
+                showPicker(on: screen, at: p)
+            }
+            return true
+        }
+        return false
+    }
+
+    private func showPicker(on screen: NSScreen, at p: CGPoint) {
+        flowScreen = screen
+        pickerDwell.reset()
+        picker.show(on: screen)
+        // Don't start a dwell on whatever thumbnail happens to be under the cursor
+        // when the island appears (e.g. right after clearing); the user must move onto it.
+        pickerBlockedID = picker.layout(at: p)?.id
+    }
+
+    private func showGrid(_ layout: SnapLayout, on screen: NSScreen, at p: CGPoint, gap: CGFloat) {
+        flowScreen = screen
+        clearDwell.reset()
+        grid.show(layout, on: screen, gap: gap)
+        clearIsland.show(on: screen, layoutName: layout.name)
+        // Same idea: if the clear island appears under the cursor, it only arms once the cursor leaves it.
+        clearBlocked = clearIsland.hitArea.contains(p)
+    }
+
+    private func hideLayoutFlow() {
+        picker.hide()
+        grid.hide()
+        clearIsland.hide()
+        pickerDwell.reset()
+        clearDwell.reset()
+        pickerBlockedID = nil
+        clearBlocked = false
+        flowScreen = nil
+        stopTicker()
+    }
+
+    /// Dwells must progress while the mouse is still, when no drag events arrive.
+    private func updateTicker() {
+        let needed = picker.isShown || clearIsland.isShown
+        if needed, ticker == nil {
+            let t = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
+                guard let self, self.drag?.isWindowMove == true else { self?.stopTicker(); return }
+                self.updateTarget()
+            }
+            RunLoop.main.add(t, forMode: .common)
+            ticker = t
+        } else if !needed {
+            stopTicker()
+        }
+    }
+
+    private func stopTicker() {
+        ticker?.invalidate()
+        ticker = nil
     }
 
     private func setTarget(_ frame: CGRect, _ screen: NSScreen) {
@@ -103,7 +232,7 @@ final class DragSnapController {
             drag = nil
             target = nil
             preview.hide()
-            picker.hide()
+            hideLayoutFlow()
             DividerHandleController.shared.hiddenForDrag = false
         }
         guard let d = drag, d.isWindowMove == true, let t = target else { return }
