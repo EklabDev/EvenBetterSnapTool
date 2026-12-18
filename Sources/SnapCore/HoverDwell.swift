@@ -43,7 +43,7 @@ public struct HoverDwell {
 
 extension LayoutCatalog {
     /// A layout by id among the layouts offered for `orientation`. Nil if the id
-    /// isn't offered there (e.g. the display was rotated since it was saved).
+    /// isn't offered (any more), in which case the island is shown again.
     public static func layout(id: String, for orientation: Orientation) -> SnapLayout? {
         layouts(for: orientation).first { $0.id == id }
     }

@@ -6,9 +6,9 @@ A native macOS menu bar window manager that fixes two things BetterSnapTool does
    with a splitter. Drag the shared edge of either window and the other follows, or drag the
    handle that sits on the line between them. `⌃⌥=` / `⌃⌥-` grow or shrink the focused window
    and its neighbours fill the space. Drag a window away to unlink it.
-2. **Portrait monitors.** Every layout is orientation-aware. On a portrait display you get
-   2, 3 and 4 **rows**, ⅔ + ⅓ rows and "1 over 2". Thirds shortcuts become rows, and the top and
-   bottom screen edges snap to top/bottom halves instead of maximize.
+2. **Portrait monitors.** The layout island offers 2, 3 and 4 **rows** on every display, and
+   on a portrait display the thirds shortcuts become rows and the top and bottom screen edges
+   snap to top/bottom halves instead of maximize.
 
 macOS 13 Ventura or later, Apple silicon or Intel. Mac only.
 
@@ -39,7 +39,7 @@ first so the two don't fight over the same shortcuts.
 ### Layout island and saved grid
 
 1. **First time on a display:** drag a window to the top centre. A floating island of layouts
-   drops down (rows on portrait, columns/grids on landscape). Hover a layout for **0.5 s**
+   drops down with the default layouts (below). Hover a layout for **0.5 s**
    (its progress bar fills) to pick it. The choice is saved for that display.
 2. **After that:** dragging a window to the top centre of that display immediately covers the
    screen with the saved layout's grid, numbered zones. The grid stays up for the rest of the drag;
@@ -50,9 +50,23 @@ first so the two don't fight over the same shortcuts.
    back in the same drag so you can pick again. Moving away early cancels.
 
 Layouts are remembered per display (by display UUID), so a portrait monitor can keep 4 rows while
-the laptop screen keeps halves. If a display is rotated and its saved layout doesn't exist for
-the new orientation, you get the island again. Menu bar › **Saved Layouts** lists each display's
+the laptop screen keeps halves. If a saved layout is no longer offered (e.g. saved by an older
+version), you get the island again. Menu bar › **Saved Layouts** lists each display's
 layout with **Clear** / **Clear All**.
+
+The island offers the same seven layouts on every display, landscape or portrait, in this order:
+
+| # | Layout | Zones |
+|---|---|---|
+| 1 | Quarters | 2 × 2 grid |
+| 2 | Left \| Right | Two halves side by side |
+| 3 | ¼ ½ ¼ | ¼ left, ½ centre, ¼ right |
+| 4 | 3 columns | Three equal columns |
+| 5 | Top / Bottom | Two halves, top and bottom |
+| 6 | 3 rows | Three equal rows |
+| 7 | 4 rows | Four equal rows |
+
+Thumbnails shrink if the island would be wider than 90% of the display.
 
 ### Shortcuts
 

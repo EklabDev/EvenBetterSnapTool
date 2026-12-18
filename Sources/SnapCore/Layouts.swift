@@ -97,27 +97,19 @@ public struct SnapLayout: Identifiable, Hashable, Sendable {
 }
 
 public enum LayoutCatalog {
-    public static let landscape: [SnapLayout] = [
-        .columns([1, 1], id: "cols2", name: "Halves"),
-        .columns([2, 1], id: "cols21", name: "⅔ + ⅓"),
-        .columns([1, 1, 1], id: "cols3", name: "Thirds"),
-        .columns([1, 2, 1], id: "cols121", name: "Focus centre"),
+    /// The layouts offered on the layout island, in order, on every display
+    /// (landscape and portrait alike). Ids are stable: they are what gets saved per display.
+    public static let defaults: [SnapLayout] = [
         .grid(columns: 2, rows: 2, id: "quad", name: "Quarters"),
-        .grid(columns: 3, rows: 2, id: "six", name: "Sixths"),
-    ]
-
-    public static let portrait: [SnapLayout] = [
-        .rows([1, 1], id: "rows2", name: "2 rows"),
+        .columns([1, 1], id: "cols2", name: "Left | Right"),
+        .columns([1, 2, 1], id: "cols121", name: "¼ ½ ¼"),
+        .columns([1, 1, 1], id: "cols3", name: "3 columns"),
+        .rows([1, 1], id: "rows2", name: "Top / Bottom"),
         .rows([1, 1, 1], id: "rows3", name: "3 rows"),
         .rows([1, 1, 1, 1], id: "rows4", name: "4 rows"),
-        .rows([2, 1], id: "rows21", name: "⅔ + ⅓ rows"),
-        SnapLayout(id: "top1bottom2", name: "1 over 2", zones: [
-            UnitRect(0, 0, 1, 0.5), UnitRect(0, 0.5, 0.5, 0.5), UnitRect(0.5, 0.5, 0.5, 0.5),
-        ]),
-        .grid(columns: 2, rows: 2, id: "quad", name: "Quarters"),
     ]
 
     public static func layouts(for orientation: Orientation) -> [SnapLayout] {
-        orientation == .portrait ? portrait : landscape
+        defaults
     }
 }

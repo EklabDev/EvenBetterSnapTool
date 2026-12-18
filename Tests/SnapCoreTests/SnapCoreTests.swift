@@ -11,7 +11,7 @@ final class LayoutTests: XCTestCase {
     }
 
     func testRowsShareExactEdges() {
-        let layout = LayoutCatalog.portrait.first { $0.id == "rows3" }!
+        let layout = LayoutCatalog.defaults.first { $0.id == "rows3" }!
         let frames = layout.zones.map { $0.frame(in: portraitArea) }
         XCTAssertEqual(frames.count, 3)
         XCTAssertEqual(frames[0].maxY, frames[1].minY)
@@ -22,7 +22,7 @@ final class LayoutTests: XCTestCase {
     }
 
     func testFourRowsWithGap() {
-        let layout = LayoutCatalog.portrait.first { $0.id == "rows4" }!
+        let layout = LayoutCatalog.defaults.first { $0.id == "rows4" }!
         let frames = layout.zones.map { $0.frame(in: portraitArea, gap: 8) }
         for i in 0..<3 {
             XCTAssertEqual(frames[i + 1].minY - frames[i].maxY, 8, accuracy: 1)
@@ -99,7 +99,7 @@ final class LinkedResizeTests: XCTestCase {
     }
 
     func testQuadrantCentreLinesMerge() {
-        let quad = LayoutCatalog.landscape.first { $0.id == "quad" }!
+        let quad = LayoutCatalog.defaults.first { $0.id == "quad" }!
         var frames: [Int: CGRect] = [:]
         for (i, z) in quad.zones.enumerated() { frames[i] = z.frame(in: CGRect(x: 0, y: 0, width: 2000, height: 1000)) }
         let dividers = LinkedResize.dividers(frames: frames)
@@ -173,11 +173,21 @@ final class HoverDwellTests: XCTestCase {
 }
 
 final class SavedLayoutLookupTests: XCTestCase {
-    func testLookupIsOrientationAware() {
+    func testDefaultSetIsTheSameOnEveryDisplay() {
+        XCTAssertEqual(LayoutCatalog.defaults.map(\.id), ["quad", "cols2", "cols121", "cols3", "rows2", "rows3", "rows4"])
+        XCTAssertEqual(LayoutCatalog.layouts(for: .portrait), LayoutCatalog.defaults)
+        XCTAssertEqual(LayoutCatalog.layouts(for: .landscape), LayoutCatalog.defaults)
+        let quarterHalfQuarter = LayoutCatalog.layout(id: "cols121", for: .landscape)!
+        XCTAssertEqual(quarterHalfQuarter.zones.map(\.w), [0.25, 0.5, 0.25])
+    }
+
+    func testLookup() {
         XCTAssertEqual(LayoutCatalog.layout(id: "rows3", for: .portrait)?.name, "3 rows")
-        XCTAssertNil(LayoutCatalog.layout(id: "rows3", for: .landscape), "rotated display: saved id no longer offered")
-        XCTAssertNotNil(LayoutCatalog.layout(id: "quad", for: .landscape))
+        XCTAssertNotNil(LayoutCatalog.layout(id: "rows3", for: .landscape))
         XCTAssertNotNil(LayoutCatalog.layout(id: "quad", for: .portrait))
+        // Layouts saved by an earlier version that are no longer offered fall back to the island.
+        XCTAssertNil(LayoutCatalog.layout(id: "top1bottom2", for: .portrait))
+        XCTAssertNil(LayoutCatalog.layout(id: "six", for: .landscape))
     }
 
     func testZoneHitTest() {
@@ -189,8 +199,8 @@ final class SavedLayoutLookupTests: XCTestCase {
         // Cursor up in the menu bar is clamped onto the top row.
         XCTAssertEqual(rows4.zoneIndex(at: CGPoint(x: 700, y: 2), in: area), 0)
 
-        let oneOverTwo = LayoutCatalog.layout(id: "top1bottom2", for: .portrait)!
-        XCTAssertEqual(oneOverTwo.zoneIndex(at: CGPoint(x: 100, y: 2000), in: area), 1)
-        XCTAssertEqual(oneOverTwo.zoneIndex(at: CGPoint(x: 1400, y: 2000), in: area), 2)
+        let quad = LayoutCatalog.layout(id: "quad", for: .portrait)!
+        XCTAssertEqual(quad.zoneIndex(at: CGPoint(x: 100, y: 2000), in: area), 2)
+        XCTAssertEqual(quad.zoneIndex(at: CGPoint(x: 1400, y: 2000), in: area), 3)
     }
 }

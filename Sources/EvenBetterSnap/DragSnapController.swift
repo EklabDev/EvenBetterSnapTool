@@ -3,7 +3,7 @@ import SnapCore
 
 /// Watches mouse drags system-wide. When the user drags a window to a screen edge
 /// or corner, shows a preview and snaps on release. Dragging to the top centre
-/// opens the layout island (rows for portrait displays, columns/grids for landscape);
+/// opens the layout island (the same default layouts on every display);
 /// the picked layout is saved per display and shown as a full-screen grid next time.
 final class DragSnapController {
     static let shared = DragSnapController()

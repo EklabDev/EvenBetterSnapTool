@@ -121,11 +121,13 @@ final class LayoutPickerView: NSView {
 
     func configure(layouts: [SnapLayout], screenSize: CGSize) {
         self.layouts = layouts
-        if screenSize.height > screenSize.width {
-            thumbSize = CGSize(width: 54, height: (54 * screenSize.height / screenSize.width).rounded())
-        } else {
-            thumbSize = CGSize(width: 110, height: (110 * screenSize.height / screenSize.width).rounded())
-        }
+        // Thumbnails keep the display's aspect ratio. Shrink them if the island
+        // would be wider than 90% of the display.
+        let preferred: CGFloat = screenSize.height > screenSize.width ? 60 : 110
+        let count = CGFloat(max(1, layouts.count))
+        let fit = ((screenSize.width * 0.9 - pad) / count - pad).rounded(.down)
+        let w = max(28, min(preferred, fit))
+        thumbSize = CGSize(width: w, height: (w * screenSize.height / max(1, screenSize.width)).rounded())
         frame = NSRect(origin: .zero, size: fittingSizeForLayouts)
         needsDisplay = true
     }
