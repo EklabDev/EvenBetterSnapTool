@@ -24,8 +24,8 @@ final class DragSnapController {
     private let grid = GridOverlayPanel()
     private let clearIsland = ClearLayoutIslandPanel()
     private var flowScreen: NSScreen?
-    private var pickerDwell = HoverDwell(duration: 0.5)
-    private var clearDwell = HoverDwell(duration: 1.0)
+    private var pickerDwell = HoverDwell(duration: DwellTimes.pickLayout)
+    private var clearDwell = HoverDwell(duration: DwellTimes.clearLayout)
     private var pickerBlockedID: String?
     private var clearBlocked = false
     private var ticker: Timer?
@@ -42,9 +42,19 @@ final class DragSnapController {
         drag = nil
         guard Settings.shared.dragSnapping else { return }
         let p = ScreenSpace.mouse
-        guard let w = AXWindow.at(p), w.isStandardWindow, let f = w.frame else { return }
+        guard let w = AXWindow.at(p) else {
+            if DragLog.enabled { DragLog.write("mouseDown at \(p) ignored: no window under cursor (AX)") }
+            return
+        }
+        guard w.isStandardWindow, let f = w.frame else {
+            if DragLog.enabled { DragLog.write("mouseDown at \(p) ignored: \(w) is not a standard window or has no frame") }
+            return
+        }
         // Only consider presses in the title-bar area; that's where window drags start.
-        guard p.y - f.minY <= 64 else { return }
+        guard p.y - f.minY <= 64 else {
+            if DragLog.enabled { DragLog.write("mouseDown at \(p) ignored: \(Int(p.y - f.minY)) pt below the top of \(w) \(f)") }
+            return
+        }
         drag = Drag(window: w, startFrame: f)
         if DragLog.enabled { DragLog.logScreens("mouseDown at \(p) on window frame \(f)") }
     }
@@ -99,7 +109,7 @@ final class DragSnapController {
     /// corner snapping are skipped).
     ///
     /// State A (no saved layout): the layout island appears at the top centre; hover a
-    /// thumbnail for 0.5 s to save that layout for this display and go to state B.
+    /// thumbnail for 0.7 s to save that layout for this display and go to state B.
     /// State B (saved layout): the grid overlay covers the display for the rest of the
     /// drag and the zone under the cursor is the drop target. A "Clear layout" island
     /// sits at the top centre; hover it for 1 s to forget the layout and go back to A.
@@ -158,9 +168,12 @@ final class DragSnapController {
             flowScreen = nil
         }
 
-        // Entering the top-centre trigger.
-        if trigger.contains(p) {
-            if let saved = SavedLayouts.layout(for: screen) {
+        // Entering the top-centre trigger. With a saved layout, getting near it is enough.
+        let saved = SavedLayouts.layout(for: screen)
+        let nearIsland = saved != nil
+            && DragSnapResolver.layoutGridProximity(screen: screen.ssFrame, visible: screen.ssVisibleFrame).contains(p)
+        if trigger.contains(p) || nearIsland {
+            if let saved {
                 showGrid(saved, on: screen, at: p, gap: gap)
                 if let i = grid.zoneIndex(at: p) {
                     setTarget(saved.zones[i].frame(in: screen.ssVisibleFrame, gap: gap), screen)
@@ -186,10 +199,24 @@ final class DragSnapController {
     private func showGrid(_ layout: SnapLayout, on screen: NSScreen, at p: CGPoint, gap: CGFloat) {
         flowScreen = screen
         clearDwell.reset()
-        grid.show(layout, on: screen, gap: gap)
+        grid.show(layout, on: screen, gap: gap, occupants: occupants(of: layout, on: screen, gap: gap))
         clearIsland.show(on: screen, layoutName: layout.name)
         // Same idea: if the clear island appears under the cursor, it only arms once the cursor leaves it.
         clearBlocked = clearIsland.hitArea.contains(p)
+    }
+
+    /// Labels for zones already holding a snapped window on this display, so the grid
+    /// shows which slots are free. The window being dragged doesn't count.
+    private func occupants(of layout: SnapLayout, on screen: NSScreen, gap: CGFloat) -> [Int: String] {
+        let members = SnapGroupManager.shared.members(of: screen.displayID)
+            .filter { $0.key != drag?.window }
+        let windows = Array(members.keys)
+        let frames = windows.map { $0.frame ?? members[$0]! }
+        return layout.occupiedZones(by: frames, in: screen.ssVisibleFrame, gap: gap).mapValues { i in
+            let w = windows[i]
+            let app = NSRunningApplication(processIdentifier: w.pid)?.localizedName ?? "Window"
+            return app
+        }
     }
 
     private func hideLayoutFlow() {

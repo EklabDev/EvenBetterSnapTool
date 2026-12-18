@@ -70,4 +70,12 @@ public enum DragSnapResolver {
         let h = min(screen.height, menuBar + below)
         return CGRect(x: screen.midX - w / 2, y: screen.minY, width: w, height: h)
     }
+
+    /// When a display already has a saved layout, its grid backdrop comes up as soon as
+    /// the dragged window's cursor gets near the island: a wider, deeper area than the
+    /// trigger (twice as wide, reaching `below` points under the top of the usable area).
+    public static func layoutGridProximity(screen: CGRect, visible: CGRect,
+                                           triggerWidth: CGFloat = 360, below: CGFloat = 120) -> CGRect {
+        layoutPickerTrigger(screen: screen, visible: visible, width: triggerWidth * 2, below: below)
+    }
 }

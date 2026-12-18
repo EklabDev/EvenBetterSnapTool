@@ -214,8 +214,9 @@ final class GridOverlayPanel: OverlayPanel {
 
     var isShown: Bool { isVisible }
 
-    func show(_ layout: SnapLayout, on screen: NSScreen, gap: CGFloat) {
+    func show(_ layout: SnapLayout, on screen: NSScreen, gap: CGFloat, occupants: [Int: String] = [:]) {
         if isVisible, targetScreen == screen, self.layout == layout { return }
+        gridView.occupants = occupants
         targetScreen = screen
         self.layout = layout
         let area = screen.ssVisibleFrame
@@ -247,6 +248,8 @@ final class GridOverlayPanel: OverlayPanel {
 
 final class GridOverlayView: NSView {
     var zones: [CGRect] = [] { didSet { needsDisplay = true } }
+    /// Zone index -> name of the app already snapped there.
+    var occupants: [Int: String] = [:] { didSet { needsDisplay = true } }
     var highlight: Int? { didSet { if highlight != oldValue { needsDisplay = true } } }
 
     override var isFlipped: Bool { true }
@@ -257,7 +260,13 @@ final class GridOverlayView: NSView {
             let r = z.insetBy(dx: 6, dy: 6)
             let path = NSBezierPath(roundedRect: r, xRadius: 12, yRadius: 12)
             let lit = i == highlight
-            accent.withAlphaComponent(lit ? 0.30 : 0.10).setFill()
+            let taken = occupants[i]
+            if taken != nil, !lit {
+                // Already holds a window: dim grey fill so free slots stand out.
+                NSColor.black.withAlphaComponent(0.28).setFill()
+            } else {
+                accent.withAlphaComponent(lit ? 0.30 : 0.10).setFill()
+            }
             path.fill()
             accent.withAlphaComponent(lit ? 1.0 : 0.6).setStroke()
             path.lineWidth = lit ? 3 : 2
@@ -275,6 +284,19 @@ final class GridOverlayView: NSView {
             NSGraphicsContext.saveGraphicsState()
             shadow.set()
             label.draw(at: NSPoint(x: r.midX - size.width / 2, y: r.midY - size.height / 2), withAttributes: attrs)
+            if let taken {
+                let style = NSMutableParagraphStyle()
+                style.alignment = .center
+                style.lineBreakMode = .byTruncatingTail
+                let sub: [NSAttributedString.Key: Any] = [
+                    .font: NSFont.systemFont(ofSize: 15, weight: .medium),
+                    .foregroundColor: NSColor.white.withAlphaComponent(0.85),
+                    .paragraphStyle: style,
+                ]
+                let text = lit ? "Replace \(taken)" : taken
+                (text as NSString).draw(with: CGRect(x: r.minX + 8, y: r.midY + size.height / 2 + 4, width: r.width - 16, height: 22),
+                                        options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], attributes: sub)
+            }
             NSGraphicsContext.restoreGraphicsState()
         }
     }

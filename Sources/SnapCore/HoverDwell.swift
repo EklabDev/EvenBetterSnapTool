@@ -1,6 +1,14 @@
 import CoreGraphics
 import Foundation
 
+/// How long the cursor must rest on an island item to activate it.
+public enum DwellTimes {
+    /// Hover a layout thumbnail this long to pick it for the display.
+    public static let pickLayout: TimeInterval = 0.7
+    /// Hover the "Clear layout" island this long to forget the display's layout.
+    public static let clearLayout: TimeInterval = 1.0
+}
+
 /// "Hover over something for N seconds to activate it." Pure state machine: feed it
 /// the thing under the cursor (or nil) and the current time; it reports progress
 /// (0...1) and fires exactly once when the cursor has stayed on the same target for
@@ -50,6 +58,26 @@ extension LayoutCatalog {
 }
 
 extension SnapLayout {
+    /// Which zones already hold a window: zone index -> index into `windows`. A window
+    /// occupies the zone it mostly covers (more than half of the smaller of the two).
+    public func occupiedZones(by windows: [CGRect], in area: CGRect, gap: CGFloat = 0) -> [Int: Int] {
+        var out: [Int: Int] = [:]
+        for (zi, zone) in zones.enumerated() {
+            let z = zone.frame(in: area, gap: gap)
+            var best: (index: Int, ratio: CGFloat)?
+            for (wi, w) in windows.enumerated() {
+                let i = z.intersection(w)
+                guard !i.isNull else { continue }
+                let smaller = min(z.width * z.height, w.width * w.height)
+                guard smaller > 0 else { continue }
+                let ratio = i.width * i.height / smaller
+                if ratio > 0.5, ratio > (best?.ratio ?? 0) { best = (wi, ratio) }
+            }
+            if let best { out[zi] = best.index }
+        }
+        return out
+    }
+
     /// Index of the zone containing `point`, where zones are laid out over `area`.
     /// Points outside the area are clamped onto its edge, so the cursor in the menu
     /// bar still picks a top zone.

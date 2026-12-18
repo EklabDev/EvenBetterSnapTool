@@ -337,3 +337,53 @@ final class MultiScreenTriggerTests: XCTestCase {
         XCTAssertEqual(narrow.minX, 100)
     }
 }
+
+final class LaterWindowTests: XCTestCase {
+    let ultrawide = CGRect(x: -3440, y: -85, width: 3440, height: 1440)
+    let ultrawideVisible = CGRect(x: -3440, y: -55, width: 3440, height: 1335)
+
+    func testDwellTimes() {
+        XCTAssertEqual(DwellTimes.pickLayout, 0.7)
+        XCTAssertEqual(DwellTimes.clearLayout, 1.0)
+        var d = HoverDwell(duration: DwellTimes.pickLayout)
+        _ = d.update(target: "quad", now: 0)
+        XCTAssertFalse(d.update(target: "quad", now: 0.6).fired, "0.5-0.6 s is no longer enough")
+        XCTAssertTrue(d.update(target: "quad", now: 0.7).fired)
+    }
+
+    func testProximityIsWiderAndDeeperThanTrigger() {
+        let trigger = DragSnapResolver.layoutPickerTrigger(screen: ultrawide, visible: ultrawideVisible)
+        let near = DragSnapResolver.layoutGridProximity(screen: ultrawide, visible: ultrawideVisible)
+        XCTAssertTrue(near.contains(trigger))
+        XCTAssertEqual(near.width, 720)
+        XCTAssertEqual(near.midX, ultrawide.midX, accuracy: 0.5)
+        XCTAssertEqual(near.maxY, ultrawideVisible.minY + 120)
+        // A cursor 100 pt under the menu bar and 300 pt off centre summons the grid...
+        XCTAssertTrue(near.contains(CGPoint(x: ultrawide.midX + 300, y: ultrawideVisible.minY + 100)))
+        // ...but isn't in the trigger, and the middle of the screen is in neither.
+        XCTAssertFalse(trigger.contains(CGPoint(x: ultrawide.midX + 300, y: ultrawideVisible.minY + 100)))
+        XCTAssertFalse(near.contains(CGPoint(x: ultrawide.midX, y: ultrawide.midY)))
+    }
+
+    func testProximityClampedOnNarrowPortrait() {
+        let portrait = CGRect(x: -4520, y: -434, width: 1080, height: 1920)
+        let visible = CGRect(x: -4520, y: -404, width: 1080, height: 1890)
+        let near = DragSnapResolver.layoutGridProximity(screen: portrait, visible: visible)
+        XCTAssertEqual(near.width, 720)
+        XCTAssertTrue(portrait.contains(near))
+    }
+
+    func testOccupiedZones() {
+        let rows3 = LayoutCatalog.layout(id: "rows3", for: .portrait)!
+        let area = CGRect(x: 0, y: 0, width: 1080, height: 1890)
+        let snappedTop = rows3.zones[0].frame(in: area)
+        // An app that wouldn't shrink fully still counts for the zone it mostly covers.
+        let snappedBottom = rows3.zones[2].frame(in: area).insetBy(dx: 0, dy: -20)
+        let floating = CGRect(x: 100, y: 800, width: 200, height: 150) // small window inside zone 1 (630...1260)
+        let occupied = rows3.occupiedZones(by: [snappedTop, floating, snappedBottom], in: area)
+        XCTAssertEqual(occupied[0], 0)
+        XCTAssertEqual(occupied[2], 2)
+        XCTAssertEqual(occupied[1], 1, "a small window inside a zone counts as occupying it")
+        XCTAssertTrue(rows3.occupiedZones(by: [], in: area).isEmpty)
+    }
+}

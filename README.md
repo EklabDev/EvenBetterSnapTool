@@ -44,10 +44,13 @@ display you're dragging on: 360 pt wide, from the top edge down through the menu
 to 24 pt below it, so you reach it even when macOS stops the dragged window under the menu bar.
 
 1. **First time on a display:** drag a window to the top centre. A floating island of layouts
-   drops down with the default layouts (below). Hover a layout for **0.5 s**
+   drops down with the default layouts (below). Hover a layout for **0.7 s**
    (its progress bar fills) to pick it. The choice is saved for that display.
-2. **After that:** dragging a window to the top centre of that display immediately covers the
-   screen with the saved layout's grid, numbered zones. The grid stays up for the rest of the drag;
+2. **After that:** dragging a window near the top centre of that display (within about 720 pt
+   across and 120 pt under the menu bar, wider than the island's own hot spot) immediately covers
+   the screen with the saved layout's grid, numbered zones. This works the same for the 2nd, 3rd…
+   window, so you can fill the remaining slots one by one. Slots that already hold a snapped window
+   are dimmed and show the app's name; dropping on one replaces that window. The grid stays up for the rest of the drag;
    move into a zone (it highlights, with the usual snap preview) and let go to snap there.
    Edge/corner snapping is paused while the grid is up.
 3. **Change it:** a small **Clear layout** island sits at the top centre while the grid is shown.
