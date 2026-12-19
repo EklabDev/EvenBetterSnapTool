@@ -289,11 +289,11 @@ final class DragSnapController {
 }
 
 /// Diagnostic logging for window drags, off by default. Turn on with
-///   defaults write app.evenbettersnap.EvenBetterSnap debugLogging -bool YES
+///   defaults write com.eklab.PaneLink debugLogging -bool YES
 /// and read with
-///   log show --last 5m --predicate 'subsystem == "app.evenbettersnap"' --info
+///   log show --last 5m --predicate 'subsystem == "com.eklab.PaneLink"' --info
 enum DragLog {
-    private static let logger = Logger(subsystem: "app.evenbettersnap", category: "drag")
+    private static let logger = Logger(subsystem: AppInfo.logSubsystem, category: "drag")
     static var enabled: Bool { UserDefaults.standard.bool(forKey: "debugLogging") }
     static func logScreens(_ context: String) {
         write(context)

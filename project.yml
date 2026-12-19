@@ -1,0 +1,103 @@
+# Xcode project for App Store distribution. Generate with:  xcodegen generate
+# (EvenBetterSnap.xcodeproj is generated from this file; edit this, not the project.)
+#
+# The app ships as "PaneLink". Its name and bundle ID live in two settings below
+# (targets > EvenBetterSnap > settings > base); change them there and run `xcodegen generate`:
+#   APP_DISPLAY_NAME / PRODUCT_NAME  name shown in Finder, menus and Help, and the .app name
+#   PRODUCT_BUNDLE_IDENTIFIER        must match the bundle ID of the App Store Connect app record
+# The target, scheme and source folders keep the internal name EvenBetterSnap.
+name: EvenBetterSnap
+options:
+  bundleIdPrefix: com.eklab
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: 49XG5J7387
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "13.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+targets:
+  # Pure layout / co-resize logic (same sources as the SwiftPM SnapCore target).
+  SnapCore:
+    type: framework
+    platform: macOS
+    sources:
+      - Sources/SnapCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.eklab.PaneLink.SnapCore
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        DEFINES_MODULE: YES
+  EvenBetterSnap:
+    type: application
+    platform: macOS
+    sources:
+      - Sources/EvenBetterSnap
+      - path: Xcode/App
+        excludes:
+          - "*.entitlements"
+    dependencies:
+      - target: SnapCore
+        embed: true
+    info:
+      path: Xcode/App/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: en
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        CFBundleName: $(APP_DISPLAY_NAME)
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundlePackageType: APPL
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.productivity
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        LSUIElement: true
+        NSHighResolutionCapable: true
+        ITSAppUsesNonExemptEncryption: false
+        NSHumanReadableCopyright: ""
+    entitlements:
+      path: Xcode/App/EvenBetterSnap.entitlements
+    settings:
+      base:
+        APP_DISPLAY_NAME: PaneLink
+        PRODUCT_BUNDLE_IDENTIFIER: com.eklab.PaneLink
+        PRODUCT_NAME: PaneLink
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+        COMBINE_HIDPI_IMAGES: YES
+  SnapCoreTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/SnapCoreTests
+    dependencies:
+      - target: SnapCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.eklab.PaneLink.SnapCoreTests
+schemes:
+  EvenBetterSnap:
+    build:
+      targets:
+        EvenBetterSnap: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - SnapCoreTests
+    archive:
+      config: Release

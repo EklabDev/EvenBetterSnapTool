@@ -1,4 +1,6 @@
-# EvenBetterSnap
+# PaneLink
+
+(Repo and source folders still use the working name EvenBetterSnap.)
 
 A native macOS menu bar window manager that fixes two things BetterSnapTool doesn't do:
 
@@ -15,8 +17,8 @@ macOS 13 Ventura or later, Apple silicon or Intel. Mac only.
 ## Install
 
 ```bash
-scripts/bundle.sh --install      # builds build/EvenBetterSnap.app and copies it to /Applications
-open /Applications/EvenBetterSnap.app
+scripts/bundle.sh --install      # builds build/PaneLink.app and copies it to /Applications
+open /Applications/PaneLink.app
 ```
 
 On first launch macOS asks for **Accessibility** access (System Settings › Privacy & Security ›
@@ -25,7 +27,7 @@ first so the two don't fight over the same shortcuts.
 
 > `scripts/bundle.sh` signs with your **Apple Development** certificate when you have one, so
 > the Accessibility grant survives rebuilds. Without one it falls back to ad-hoc signing, and macOS
-> then treats every rebuild as a new app: remove EvenBetterSnap from the Accessibility list and
+> then treats every rebuild as a new app: remove PaneLink from the Accessibility list and
 > add it again after each build.
 
 ## Using it
@@ -158,6 +160,32 @@ zone", so snapping on Desktop 2 never evicts or moves windows snapped on Desktop
 notifications for a second after a Space switch are ignored, and a window only leaves its group
 when it is really closed (`kAXErrorInvalidUIElement`), not when it is on another Space or minimised.
 
+## Mac App Store build (Xcode)
+
+`EvenBetterSnap.xcodeproj` is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+(`brew install xcodegen`, then `xcodegen generate`). It builds **PaneLink.app** (bundle ID
+`com.eklab.PaneLink`, team 49XG5J7387) with automatic signing, Hardened Runtime and App Sandbox,
+the asset-catalog icon and `PrivacyInfo.xcprivacy`. `Package.swift` still works for
+`swift build` / `swift test` and `scripts/bundle.sh` (a local, unsandboxed PaneLink.app).
+
+- Name / bundle ID: `APP_DISPLAY_NAME`, `PRODUCT_NAME`, `PRODUCT_BUNDLE_IDENTIFIER` in `project.yml`.
+- Version: `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in `project.yml` (bump the build number for every upload).
+- Entitlements (`Xcode/App/EvenBetterSnap.entitlements`): App Sandbox, plus one temporary exception,
+  `mach-lookup` for `com.apple.universalaccessAuthWarn`, so the system "allow Accessibility" prompt
+  can appear (the sandbox blocks it otherwise). Say so in the App Review notes.
+- Archive and export without uploading:
+
+```bash
+xcodebuild -project EvenBetterSnap.xcodeproj -scheme EvenBetterSnap -configuration Release archive -archivePath build/PaneLink.xcarchive
+xcodebuild -exportArchive -archivePath build/PaneLink.xcarchive -exportPath build/export -exportOptionsPlist Xcode/ExportOptions-AppStore.plist -allowProvisioningUpdates
+```
+
+Set `destination` to `upload` in `Xcode/ExportOptions-AppStore.plist` (or use Xcode › Product › Archive ›
+Distribute App › App Store Connect › Upload) to send the build to App Store Connect.
+
+The sandboxed app keeps its settings in its container, so it starts with fresh preferences and
+needs its own Accessibility grant.
+
 ## App icon
 
 `scripts/make_icon.py` draws the icon (indigo squircle, a blue window and three stacked rows
@@ -172,9 +200,9 @@ but shows an icon with its own rounded corners and margin on a grey tile.
 Drag logging (cursor, display under it, every display's frame and hot spot) is off by default:
 
 ```bash
-defaults write app.evenbettersnap.EvenBetterSnap debugLogging -bool YES    # then relaunch
-/usr/bin/log show --last 5m --predicate 'subsystem == "app.evenbettersnap"' --info
-defaults delete app.evenbettersnap.EvenBetterSnap debugLogging
+defaults write com.eklab.PaneLink debugLogging -bool YES    # then relaunch
+/usr/bin/log show --last 5m --predicate 'subsystem == "com.eklab.PaneLink"' --info
+defaults delete com.eklab.PaneLink debugLogging
 ```
 
 ## Testing

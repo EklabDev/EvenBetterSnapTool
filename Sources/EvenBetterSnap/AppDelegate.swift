@@ -25,7 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         #endif
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "rectangle.split.2x1", accessibilityDescription: "EvenBetterSnap")
+        statusItem.button?.image = NSImage(systemSymbolName: "rectangle.split.2x1", accessibilityDescription: AppInfo.name)
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
@@ -109,7 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(toggle("Launch at Login", SMAppService.mainApp.status == .enabled, #selector(toggleLogin)))
         menu.addItem(item("Shortcuts & Help…", #selector(showSettings)))
         menu.addItem(.separator())
-        menu.addItem(item("Quit EvenBetterSnap", #selector(quit), key: "q"))
+        menu.addItem(item("Quit \(AppInfo.name)", #selector(quit), key: "q"))
     }
 
     /// "Saved Layouts" submenu: each connected display with its saved layout and a Clear item.
@@ -196,7 +196,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } catch {
             let alert = NSAlert()
             alert.messageText = "Couldn't change Launch at Login"
-            alert.informativeText = "\(error.localizedDescription)\n\nMove EvenBetterSnap.app to /Applications and try again."
+            alert.informativeText = "\(error.localizedDescription)\n\nMove \(AppInfo.name).app to /Applications and try again."
             alert.runModal()
         }
     }
@@ -205,7 +205,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if settingsWindow == nil {
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 620),
                                   styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
-            window.title = "EvenBetterSnap"
+            window.title = AppInfo.name
             window.contentView = NSHostingView(rootView: HelpView())
             window.isReleasedWhenClosed = false
             window.center()

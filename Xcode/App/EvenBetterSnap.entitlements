@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Required for the Mac App Store. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- Lets AXIsProcessTrustedWithOptions show the system "allow Accessibility" prompt.
+	     Without it the sandbox denies this lookup (seen in the kernel log:
+	     "deny(1) mach-lookup com.apple.universalaccessAuthWarn") and the user gets no prompt.
+	     Accessibility itself is granted by the user in System Settings, not by an entitlement.
+	     Explain this exception in the App Review notes. -->
+	<key>com.apple.security.temporary-exception.mach-lookup.global-name</key>
+	<array>
+		<string>com.apple.universalaccessAuthWarn</string>
+	</array>
+</dict>
+</plist>

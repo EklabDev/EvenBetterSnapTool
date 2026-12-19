@@ -40,7 +40,7 @@ final class HotKeyCenter {
             refs.append(ref)
             handlers[id] = handler
         } else {
-            NSLog("EvenBetterSnap: could not register hotkey \(keyCode) (status \(status)); another app may own it")
+            NSLog("\(AppInfo.name): could not register hotkey \(keyCode) (status \(status)); another app may own it")
         }
     }
 

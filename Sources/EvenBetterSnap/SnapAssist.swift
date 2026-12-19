@@ -256,7 +256,7 @@ enum SnapAssistSnapshot {
                   icon: icon("/System/Applications/Utilities/Terminal.app"), onThisScreen: true),
             .init(windowID: 3, window: dummy, appName: "Notes", title: "Release checklist",
                   icon: icon("/System/Applications/Notes.app"), onThisScreen: false),
-            .init(windowID: 4, window: dummy, appName: "Finder", title: "EvenBetterSnapTool",
+            .init(windowID: 4, window: dummy, appName: "Finder", title: "PaneLink",
                   icon: icon("/System/Library/CoreServices/Finder.app"), onThisScreen: false),
         ]
         let model = SnapAssistModel(zones: [1, 2, 3].map { .init(index: $0, frame: quad.zones[$0].frame(in: area)) },

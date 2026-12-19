@@ -1,0 +1,713 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		06DD70363CA9C12DABA13C94 /* SnapAssist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F20665DB7472D10DAD50AEC /* SnapAssist.swift */; };
+		07B66EA02FD2139E1E4D00E7 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABEE26BB2B793357CE636968 /* AppDelegate.swift */; };
+		0CCBA36E89381A9AA244B7A1 /* SnapAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6891B01E1DB4A9BDD3C6B1C9 /* SnapAction.swift */; };
+		260CCA286C0BCB0B68938317 /* WindowList.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCFAE33261926BE1D933ECF5 /* WindowList.swift */; };
+		28A10569EFF1D16B266C077A /* CustomLayouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F37F24220C5C3400261E50A /* CustomLayouts.swift */; };
+		2A6A96AA0B15B0C271CF18BC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A82F75F313D004F85EE28310 /* PrivacyInfo.xcprivacy */; };
+		2CF8223F81D9209AEB01AC17 /* SnapCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B4477F75E407319CEA6CCFA1 /* SnapCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		38F8E3B390F4CC8C6A8D7F8E /* HoverDwell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57FCDAB2DACF033F3D8FAE8B /* HoverDwell.swift */; };
+		3E46E87DFD5852084EEED303 /* SnapGroupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B57389858C2653E0D91D662 /* SnapGroupManager.swift */; };
+		41E0808AE55A25959709D479 /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAEFBD6CD52BFB11609CCCA2 /* HelpView.swift */; };
+		45D949ADD92AC3997D6B9A5F /* SnapCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C045A190C6B0C17E58BAD160 /* SnapCoreTests.swift */; };
+		475DC161D7DF65887FF451F7 /* DragSnapResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5C3F4FD90426C9910289E3 /* DragSnapResolver.swift */; };
+		4EA77E042B8034F80B904B3A /* SnapCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B4477F75E407319CEA6CCFA1 /* SnapCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		5FF649A6EC14D3E83486CE8A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FCF1AE7F2CE5F1F0759EC63A /* Assets.xcassets */; };
+		795122C4BF21DBBD396E9453 /* LinkedResize.swift in Sources */ = {isa = PBXBuildFile; fileRef = D21BFEEE42AD8EB967427E94 /* LinkedResize.swift */; };
+		7B706CED75A594886AAA707E /* SavedLayouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7FAA2F3DEE0D4346AEF42D3 /* SavedLayouts.swift */; };
+		8369C3A4C3A2A7FD2BB240BB /* SnapCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B4477F75E407319CEA6CCFA1 /* SnapCore.framework */; };
+		8536DF0129223B7383612101 /* Layouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36DC5E44BB96E07C54185B65 /* Layouts.swift */; };
+		86C370AB75F94C22789DC4B5 /* AppInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23B739E47AEBB74612E80108 /* AppInfo.swift */; };
+		88C50FFEAA0AE3E6CBD3F0C1 /* AXWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C197A420E8F4E1ADC2841B /* AXWindow.swift */; };
+		911B3022ED720C8784F5F7D8 /* Spaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = A183CA48BC91A05E16EA43AB /* Spaces.swift */; };
+		96C955BCE6F412005E85CE3B /* HotKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 818B79E476664058C3921897 /* HotKeys.swift */; };
+		9DF18D785426BE2817271D57 /* Overlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36993359FD6B9CFB78AADE74 /* Overlays.swift */; };
+		A2520589C2A336A2518BBB17 /* DividerHandles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 853ACFAF3E83D184F65B4527 /* DividerHandles.swift */; };
+		ACA2D781708206C27BCF76E0 /* CustomLayoutStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 792390B9E43B94F798589FFF /* CustomLayoutStore.swift */; };
+		BA695FBD7D2EF5504E9E74EC /* ScreenSpace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 341A72F8C4E7AB5069356129 /* ScreenSpace.swift */; };
+		BD4FFEFFC0D8C3F5C0365976 /* SnapCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B4477F75E407319CEA6CCFA1 /* SnapCore.framework */; };
+		C59FE26E618CCDC37141AACE /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F05C5E1A5D9CC00E2B599A5 /* Settings.swift */; };
+		CEF8BC8CEDECA50F7A0FC159 /* Snapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BE80A1B22C45D10C56B6302 /* Snapper.swift */; };
+		D4A60028B4BF1059B8B8A26F /* DragSnapController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0769A23FBA686179CA5C5F64 /* DragSnapController.swift */; };
+		DA0039F24C83C2BD99703656 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC841D60C53B105C542F2F22 /* main.swift */; };
+		EDB0356B7F98991E1E4D81CB /* LayoutEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A181E0D20D2498DD489D8EB1 /* LayoutEditor.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A066DE9C84846B80297C899C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A176A7444959608435286662 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EFCADFC04B265D31B21BA7AE;
+			remoteInfo = SnapCore;
+		};
+		D4FCE54CEB5314451768C953 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A176A7444959608435286662 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EFCADFC04B265D31B21BA7AE;
+			remoteInfo = SnapCore;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		9F665A8BC9F1AFE5D5A076D3 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				2CF8223F81D9209AEB01AC17 /* SnapCore.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B7BC11390B69553C9CE8D1A9 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				4EA77E042B8034F80B904B3A /* SnapCore.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0769A23FBA686179CA5C5F64 /* DragSnapController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragSnapController.swift; sourceTree = "<group>"; };
+		0BF9874C774DED9FCD37DA42 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		0F05C5E1A5D9CC00E2B599A5 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		23B739E47AEBB74612E80108 /* AppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
+		341A72F8C4E7AB5069356129 /* ScreenSpace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenSpace.swift; sourceTree = "<group>"; };
+		36993359FD6B9CFB78AADE74 /* Overlays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Overlays.swift; sourceTree = "<group>"; };
+		36DC5E44BB96E07C54185B65 /* Layouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Layouts.swift; sourceTree = "<group>"; };
+		57FCDAB2DACF033F3D8FAE8B /* HoverDwell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverDwell.swift; sourceTree = "<group>"; };
+		6891B01E1DB4A9BDD3C6B1C9 /* SnapAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapAction.swift; sourceTree = "<group>"; };
+		792390B9E43B94F798589FFF /* CustomLayoutStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomLayoutStore.swift; sourceTree = "<group>"; };
+		7F37F24220C5C3400261E50A /* CustomLayouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomLayouts.swift; sourceTree = "<group>"; };
+		818B79E476664058C3921897 /* HotKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotKeys.swift; sourceTree = "<group>"; };
+		8291D0384A12AD959D3D0B6E /* EvenBetterSnap.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EvenBetterSnap.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		853ACFAF3E83D184F65B4527 /* DividerHandles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DividerHandles.swift; sourceTree = "<group>"; };
+		8BE80A1B22C45D10C56B6302 /* Snapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapper.swift; sourceTree = "<group>"; };
+		8F20665DB7472D10DAD50AEC /* SnapAssist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapAssist.swift; sourceTree = "<group>"; };
+		9B57389858C2653E0D91D662 /* SnapGroupManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapGroupManager.swift; sourceTree = "<group>"; };
+		A181E0D20D2498DD489D8EB1 /* LayoutEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutEditor.swift; sourceTree = "<group>"; };
+		A183CA48BC91A05E16EA43AB /* Spaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spaces.swift; sourceTree = "<group>"; };
+		A2C197A420E8F4E1ADC2841B /* AXWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AXWindow.swift; sourceTree = "<group>"; };
+		A82F75F313D004F85EE28310 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		ABEE26BB2B793357CE636968 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		AC5C3F4FD90426C9910289E3 /* DragSnapResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragSnapResolver.swift; sourceTree = "<group>"; };
+		B4477F75E407319CEA6CCFA1 /* SnapCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = SnapCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		C045A190C6B0C17E58BAD160 /* SnapCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapCoreTests.swift; sourceTree = "<group>"; };
+		C7FAA2F3DEE0D4346AEF42D3 /* SavedLayouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedLayouts.swift; sourceTree = "<group>"; };
+		CC841D60C53B105C542F2F22 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		D21BFEEE42AD8EB967427E94 /* LinkedResize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkedResize.swift; sourceTree = "<group>"; };
+		EAEFBD6CD52BFB11609CCCA2 /* HelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
+		FBA19F18192BF5A1D58AB1C3 /* SnapCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SnapCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FCF1AE7F2CE5F1F0759EC63A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FCFAE33261926BE1D933ECF5 /* WindowList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowList.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		26B7DF2B6B18EF834B8E5A6B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BD4FFEFFC0D8C3F5C0365976 /* SnapCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ED0BC72E4202DD0DF105286A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8369C3A4C3A2A7FD2BB240BB /* SnapCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		01D6084E41B25F555B9185A5 = {
+			isa = PBXGroup;
+			children = (
+				CD89A8D2D3FCAF328C8531C5 /* Sources */,
+				1C299A2BCD8BA9AC657A7ECB /* Tests */,
+				8E9684211C62E5E4B274C160 /* Xcode */,
+				D2ED97B2AD7D1E2BF5CF7BF3 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		0BA7C25599789C4D124E6306 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				FCF1AE7F2CE5F1F0759EC63A /* Assets.xcassets */,
+				0BF9874C774DED9FCD37DA42 /* Info.plist */,
+				A82F75F313D004F85EE28310 /* PrivacyInfo.xcprivacy */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		1C299A2BCD8BA9AC657A7ECB /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				ECC164D53136045A4F0C8224 /* SnapCoreTests */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		3724DD95F207CC05F515FC5E /* EvenBetterSnap */ = {
+			isa = PBXGroup;
+			children = (
+				ABEE26BB2B793357CE636968 /* AppDelegate.swift */,
+				23B739E47AEBB74612E80108 /* AppInfo.swift */,
+				A2C197A420E8F4E1ADC2841B /* AXWindow.swift */,
+				792390B9E43B94F798589FFF /* CustomLayoutStore.swift */,
+				853ACFAF3E83D184F65B4527 /* DividerHandles.swift */,
+				0769A23FBA686179CA5C5F64 /* DragSnapController.swift */,
+				EAEFBD6CD52BFB11609CCCA2 /* HelpView.swift */,
+				818B79E476664058C3921897 /* HotKeys.swift */,
+				A181E0D20D2498DD489D8EB1 /* LayoutEditor.swift */,
+				CC841D60C53B105C542F2F22 /* main.swift */,
+				36993359FD6B9CFB78AADE74 /* Overlays.swift */,
+				C7FAA2F3DEE0D4346AEF42D3 /* SavedLayouts.swift */,
+				341A72F8C4E7AB5069356129 /* ScreenSpace.swift */,
+				0F05C5E1A5D9CC00E2B599A5 /* Settings.swift */,
+				8F20665DB7472D10DAD50AEC /* SnapAssist.swift */,
+				9B57389858C2653E0D91D662 /* SnapGroupManager.swift */,
+				8BE80A1B22C45D10C56B6302 /* Snapper.swift */,
+				FCFAE33261926BE1D933ECF5 /* WindowList.swift */,
+			);
+			path = EvenBetterSnap;
+			sourceTree = "<group>";
+		};
+		7E407ED7CE60BFE3C703DD8E /* SnapCore */ = {
+			isa = PBXGroup;
+			children = (
+				7F37F24220C5C3400261E50A /* CustomLayouts.swift */,
+				AC5C3F4FD90426C9910289E3 /* DragSnapResolver.swift */,
+				57FCDAB2DACF033F3D8FAE8B /* HoverDwell.swift */,
+				36DC5E44BB96E07C54185B65 /* Layouts.swift */,
+				D21BFEEE42AD8EB967427E94 /* LinkedResize.swift */,
+				6891B01E1DB4A9BDD3C6B1C9 /* SnapAction.swift */,
+				A183CA48BC91A05E16EA43AB /* Spaces.swift */,
+			);
+			path = SnapCore;
+			sourceTree = "<group>";
+		};
+		8E9684211C62E5E4B274C160 /* Xcode */ = {
+			isa = PBXGroup;
+			children = (
+				0BA7C25599789C4D124E6306 /* App */,
+			);
+			path = Xcode;
+			sourceTree = "<group>";
+		};
+		CD89A8D2D3FCAF328C8531C5 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				3724DD95F207CC05F515FC5E /* EvenBetterSnap */,
+				7E407ED7CE60BFE3C703DD8E /* SnapCore */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		D2ED97B2AD7D1E2BF5CF7BF3 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8291D0384A12AD959D3D0B6E /* EvenBetterSnap.app */,
+				B4477F75E407319CEA6CCFA1 /* SnapCore.framework */,
+				FBA19F18192BF5A1D58AB1C3 /* SnapCoreTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		ECC164D53136045A4F0C8224 /* SnapCoreTests */ = {
+			isa = PBXGroup;
+			children = (
+				C045A190C6B0C17E58BAD160 /* SnapCoreTests.swift */,
+			);
+			path = SnapCoreTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6A97D9B5C7CF91F0517C5E6B /* EvenBetterSnap */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 78A7DC0DF1376DF553A762DC /* Build configuration list for PBXNativeTarget "EvenBetterSnap" */;
+			buildPhases = (
+				75A65BD2E14FB953CF9A0E43 /* Sources */,
+				5E07F840E86E62B2E0046FF6 /* Resources */,
+				26B7DF2B6B18EF834B8E5A6B /* Frameworks */,
+				B7BC11390B69553C9CE8D1A9 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8C0A52A561FC6A6D987372BD /* PBXTargetDependency */,
+			);
+			name = EvenBetterSnap;
+			packageProductDependencies = (
+			);
+			productName = EvenBetterSnap;
+			productReference = 8291D0384A12AD959D3D0B6E /* EvenBetterSnap.app */;
+			productType = "com.apple.product-type.application";
+		};
+		87511DFE46B41C49B5768BDF /* SnapCoreTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E56C04B1BC06FCA3C7D2DD35 /* Build configuration list for PBXNativeTarget "SnapCoreTests" */;
+			buildPhases = (
+				68F8D9E119F793573EB17ACF /* Sources */,
+				ED0BC72E4202DD0DF105286A /* Frameworks */,
+				9F665A8BC9F1AFE5D5A076D3 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3A1789914BA050EA47153604 /* PBXTargetDependency */,
+			);
+			name = SnapCoreTests;
+			packageProductDependencies = (
+			);
+			productName = SnapCoreTests;
+			productReference = FBA19F18192BF5A1D58AB1C3 /* SnapCoreTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		EFCADFC04B265D31B21BA7AE /* SnapCore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F9D382FF810A2FB11C44CC54 /* Build configuration list for PBXNativeTarget "SnapCore" */;
+			buildPhases = (
+				DC456965599F6A3C4DB0DD2A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SnapCore;
+			packageProductDependencies = (
+			);
+			productName = SnapCore;
+			productReference = B4477F75E407319CEA6CCFA1 /* SnapCore.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A176A7444959608435286662 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					6A97D9B5C7CF91F0517C5E6B = {
+						DevelopmentTeam = 49XG5J7387;
+						ProvisioningStyle = Automatic;
+					};
+					87511DFE46B41C49B5768BDF = {
+						DevelopmentTeam = 49XG5J7387;
+						ProvisioningStyle = Automatic;
+					};
+					EFCADFC04B265D31B21BA7AE = {
+						DevelopmentTeam = 49XG5J7387;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = A5FC093BF50D4D78C1FAEE57 /* Build configuration list for PBXProject "EvenBetterSnap" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 01D6084E41B25F555B9185A5;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D2ED97B2AD7D1E2BF5CF7BF3 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				EFCADFC04B265D31B21BA7AE /* SnapCore */,
+				6A97D9B5C7CF91F0517C5E6B /* EvenBetterSnap */,
+				87511DFE46B41C49B5768BDF /* SnapCoreTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5E07F840E86E62B2E0046FF6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5FF649A6EC14D3E83486CE8A /* Assets.xcassets in Resources */,
+				2A6A96AA0B15B0C271CF18BC /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		68F8D9E119F793573EB17ACF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				45D949ADD92AC3997D6B9A5F /* SnapCoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		75A65BD2E14FB953CF9A0E43 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				88C50FFEAA0AE3E6CBD3F0C1 /* AXWindow.swift in Sources */,
+				07B66EA02FD2139E1E4D00E7 /* AppDelegate.swift in Sources */,
+				86C370AB75F94C22789DC4B5 /* AppInfo.swift in Sources */,
+				ACA2D781708206C27BCF76E0 /* CustomLayoutStore.swift in Sources */,
+				A2520589C2A336A2518BBB17 /* DividerHandles.swift in Sources */,
+				D4A60028B4BF1059B8B8A26F /* DragSnapController.swift in Sources */,
+				41E0808AE55A25959709D479 /* HelpView.swift in Sources */,
+				96C955BCE6F412005E85CE3B /* HotKeys.swift in Sources */,
+				EDB0356B7F98991E1E4D81CB /* LayoutEditor.swift in Sources */,
+				9DF18D785426BE2817271D57 /* Overlays.swift in Sources */,
+				7B706CED75A594886AAA707E /* SavedLayouts.swift in Sources */,
+				BA695FBD7D2EF5504E9E74EC /* ScreenSpace.swift in Sources */,
+				C59FE26E618CCDC37141AACE /* Settings.swift in Sources */,
+				06DD70363CA9C12DABA13C94 /* SnapAssist.swift in Sources */,
+				3E46E87DFD5852084EEED303 /* SnapGroupManager.swift in Sources */,
+				CEF8BC8CEDECA50F7A0FC159 /* Snapper.swift in Sources */,
+				260CCA286C0BCB0B68938317 /* WindowList.swift in Sources */,
+				DA0039F24C83C2BD99703656 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DC456965599F6A3C4DB0DD2A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				28A10569EFF1D16B266C077A /* CustomLayouts.swift in Sources */,
+				475DC161D7DF65887FF451F7 /* DragSnapResolver.swift in Sources */,
+				38F8E3B390F4CC8C6A8D7F8E /* HoverDwell.swift in Sources */,
+				8536DF0129223B7383612101 /* Layouts.swift in Sources */,
+				795122C4BF21DBBD396E9453 /* LinkedResize.swift in Sources */,
+				0CCBA36E89381A9AA244B7A1 /* SnapAction.swift in Sources */,
+				911B3022ED720C8784F5F7D8 /* Spaces.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3A1789914BA050EA47153604 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EFCADFC04B265D31B21BA7AE /* SnapCore */;
+			targetProxy = A066DE9C84846B80297C899C /* PBXContainerItemProxy */;
+		};
+		8C0A52A561FC6A6D987372BD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EFCADFC04B265D31B21BA7AE /* SnapCore */;
+			targetProxy = D4FCE54CEB5314451768C953 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		52BF4D53115B47CDCCA3D84E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.eklab.PaneLink.SnapCore;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		57D7E691747D190F6C0DB906 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APP_DISPLAY_NAME = PaneLink;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Xcode/App/EvenBetterSnap.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Xcode/App/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.eklab.PaneLink;
+				PRODUCT_NAME = PaneLink;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		5E2B5270CDCC7A2D68D86B33 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.eklab.PaneLink.SnapCore;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		666BC9539757411FAB4ACCDD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.eklab.PaneLink.SnapCoreTests;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		7A6880CCEF25030F21B34EF3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 49XG5J7387;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		8B8084122D8C2E540DAF7C47 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APP_DISPLAY_NAME = PaneLink;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Xcode/App/EvenBetterSnap.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Xcode/App/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.eklab.PaneLink;
+				PRODUCT_NAME = PaneLink;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		9B17C95ACE2B3E804AA94FB8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 49XG5J7387;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		E5CAE5F50F65052577FACC4C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.eklab.PaneLink.SnapCoreTests;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		78A7DC0DF1376DF553A762DC /* Build configuration list for PBXNativeTarget "EvenBetterSnap" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8B8084122D8C2E540DAF7C47 /* Debug */,
+				57D7E691747D190F6C0DB906 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A5FC093BF50D4D78C1FAEE57 /* Build configuration list for PBXProject "EvenBetterSnap" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7A6880CCEF25030F21B34EF3 /* Debug */,
+				9B17C95ACE2B3E804AA94FB8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E56C04B1BC06FCA3C7D2DD35 /* Build configuration list for PBXNativeTarget "SnapCoreTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E5CAE5F50F65052577FACC4C /* Debug */,
+				666BC9539757411FAB4ACCDD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F9D382FF810A2FB11C44CC54 /* Build configuration list for PBXNativeTarget "SnapCore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				52BF4D53115B47CDCCA3D84E /* Debug */,
+				5E2B5270CDCC7A2D68D86B33 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A176A7444959608435286662 /* Project object */;
+}

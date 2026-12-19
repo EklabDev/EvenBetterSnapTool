@@ -10,7 +10,7 @@ struct HelpView: View {
                         .resizable()
                         .frame(width: 56, height: 56)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("EvenBetterSnap").font(.title2.bold())
+                        Text(AppInfo.name).font(.title2.bold())
                         Text("Snap, stack and co-resize windows").foregroundStyle(.secondary)
                     }
                 }

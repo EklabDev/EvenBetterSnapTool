@@ -28,4 +28,7 @@ images = [{"idiom": "mac", "size": f"{s}x{s}", "scale": f"{k}x",
 json.dump({"images": images, "info": {"author": "xcode", "version": 1}},
           open("Resources/AppIcon.appiconset/Contents.json", "w"), indent=2)
 PY
-echo "Icons written to Resources/"
+# The Xcode project (App Store build) uses the same icon set from its asset catalog.
+rm -rf Xcode/App/Assets.xcassets/AppIcon.appiconset
+cp -R Resources/AppIcon.appiconset Xcode/App/Assets.xcassets/
+echo "Icons written to Resources/ and Xcode/App/Assets.xcassets/"
