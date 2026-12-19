@@ -170,9 +170,12 @@ the asset-catalog icon and `PrivacyInfo.xcprivacy`. `Package.swift` still works 
 
 - Name / bundle ID: `APP_DISPLAY_NAME`, `PRODUCT_NAME`, `PRODUCT_BUNDLE_IDENTIFIER` in `project.yml`.
 - Version: `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in `project.yml` (bump the build number for every upload).
-- Entitlements (`Xcode/App/EvenBetterSnap.entitlements`): App Sandbox, plus one temporary exception,
-  `mach-lookup` for `com.apple.universalaccessAuthWarn`, so the system "allow Accessibility" prompt
-  can appear (the sandbox blocks it otherwise). Say so in the App Review notes.
+- Entitlements (`Xcode/App/EvenBetterSnap.entitlements`): App Sandbox, plus two temporary
+  `mach-lookup` exceptions, both needed and both to be explained in the App Review notes:
+  - global-name `com.apple.universalaccessAuthWarn`, so the system "allow Accessibility" prompt can appear;
+  - local-name `com.apple.axserver`, so the Accessibility API can reach other apps' windows. Without it the
+    sandboxed app is trusted but every AX call to another app fails (kernel log:
+    `deny(1) mach-lookup com.apple.axserver (per-pid)`), so nothing snaps and the island never appears.
 - Archive and export without uploading:
 
 ```bash

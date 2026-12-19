@@ -14,5 +14,15 @@
 	<array>
 		<string>com.apple.universalaccessAuthWarn</string>
 	</array>
+	<!-- Lets the Accessibility API reach other apps' windows. Each app serves its
+	     accessibility tree on a per-process com.apple.axserver port; the sandbox denies
+	     that lookup even after the user has granted Accessibility (kernel log:
+	     "deny(1) mach-lookup com.apple.axserver (per-pid)"), so no window can be read
+	     or moved. A global-name exception does not cover per-pid ports; local-name does.
+	     Explain this exception in the App Review notes too. -->
+	<key>com.apple.security.temporary-exception.mach-lookup.local-name</key>
+	<array>
+		<string>com.apple.axserver</string>
+	</array>
 </dict>
 </plist>
